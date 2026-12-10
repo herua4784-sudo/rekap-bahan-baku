@@ -225,11 +225,12 @@
     .cetak-h p{margin:0 0 0 auto;font-size:9pt;color:#333}
     .cetak-kol{display:flex;gap:4mm;align-items:flex-start}
     .cetak-kol table{flex:1;width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--fs,10pt)}
-    .cetak th,.cetak td{border:1px solid #9a9a9a;padding:var(--pv,1.2mm) 1.6mm;line-height:1.25;background:#fff!important;position:static!important;white-space:normal;color:#000;vertical-align:middle}
+    .cetak th,.cetak td{border:1px solid #9a9a9a;padding:var(--pv,1.2mm) 2mm;line-height:1.2;background:#fff!important;position:static!important;white-space:normal;color:#000;vertical-align:middle}
     .cetak thead th{background:#e9e9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}
     .cetak tr{break-inside:avoid}
-    .cetak .no{width:8mm;text-align:center}
-    .cetak .jml{width:34%}
+    .cetak .no{width:10mm;text-align:center}
+    .cetak .jml{width:32%}
+    .cetak td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .cetak-kol.dua .jml{width:38%}
   }
 
@@ -595,7 +596,7 @@ const sumberTxt = g => g.sumber.map(s =>
 
 /* ---------- gambar daftar order (PNG) ---------- */
 async function buatGambarOrder(rows, tanggal) {
-  const duaKol = rows.length > 20;
+  const duaKol = false;                       // selalu 1 kolom
   const W = duaKol ? 1600 : 1080, P = 40, GAP = 28;
   const kolW = duaKol ? (W - P * 2 - GAP) / 2 : W - P * 2;
   const colNo = 64, colJml = duaKol ? 230 : 300;
@@ -1030,12 +1031,12 @@ function Rencana({ meta, layar }) {
 
           {(() => {
             const d = daftarBelanja();
-            const duaKol = d.length > 24;
-            const perKol = Math.max(1, duaKol ? Math.ceil(d.length / 2) : d.length);
-            const kol = duaKol ? [d.slice(0, perKol), d.slice(perKol)] : [d];
-            const tinggiMM = Math.min(8, 236 / (perKol + 1));          // aman untuk A4, Letter, Legal (1 halaman)
-            const fsPt = Math.max(6.5, Math.min(11, (tinggiMM - 1.6) / 1.25 * 2.835));
-            const padMM = Math.max(0.4, Math.min(1.6, (tinggiMM - fsPt / 2.835 * 1.25) / 2));
+            const duaKol = false;                                      // selalu 1 kolom
+            const perKol = Math.max(1, d.length);
+            const kol = [d];
+            const tinggiMM = Math.min(8, 240 / (perKol + 1));          // 1 halaman di A4, Letter, Legal
+            const padMM = Math.max(0.35, Math.min(1.6, tinggiMM * 0.12));
+            const fsPt = Math.max(7, Math.min(11.5, (tinggiMM - 2 * padMM) / 1.2 * 2.835));
             return (
               <section className="cetak" aria-hidden="true" style={{ '--fs': fsPt.toFixed(1) + 'pt', '--pv': padMM.toFixed(2) + 'mm' }}>
                 <div className="cetak-h">
