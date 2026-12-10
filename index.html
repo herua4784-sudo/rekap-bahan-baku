@@ -199,7 +199,9 @@
 
   .cetak{display:none}
   @media print{
-    @page{size:A4;margin:8mm 9mm}
+    @page{margin:7mm 8mm}            /* ikut ukuran kertas yang dipilih di printer */
+    html,body{margin:0!important;padding:0!important;height:auto!important}
+    .shell{min-height:0!important}
     body{background:#fff}
     .side,.topbar,.bottomnav,.sumbar,main > *:not(.cetak){display:none!important}
     .shell{display:block}
@@ -974,7 +976,7 @@ function Rencana({ meta, layar }) {
             const duaKol = d.length > 24;
             const perKol = Math.max(1, duaKol ? Math.ceil(d.length / 2) : d.length);
             const kol = duaKol ? [d.slice(0, perKol), d.slice(perKol)] : [d];
-            const tinggiMM = Math.min(8, 252 / (perKol + 1));          // tinggi baris supaya muat 1 halaman A4
+            const tinggiMM = Math.min(8, 236 / (perKol + 1));          // aman untuk A4, Letter, Legal (1 halaman)
             const fsPt = Math.max(6.5, Math.min(11, (tinggiMM - 1.6) / 1.25 * 2.835));
             const padMM = Math.max(0.4, Math.min(1.6, (tinggiMM - fsPt / 2.835 * 1.25) / 2));
             return (
