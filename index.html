@@ -127,8 +127,6 @@
   .ringkas .k{font-size:12.5px;color:var(--muted);font-weight:600}
   .ringkas .v{font-size:21px;font-weight:800;margin-top:2px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .ringkas .s{font-size:12px;color:var(--muted)}
-  .ringkas .utama{background:var(--hitam);border-color:var(--hitam);color:#fff}
-  .ringkas .utama .k,.ringkas .utama .s{color:var(--hitam-ink)}
   @media (max-width:640px){.ringkas{grid-template-columns:1fr 1fr}.ringkas .utama{grid-column:1/-1}.ringkas .v{font-size:18px}}
 
   /* tabel */
@@ -265,10 +263,10 @@ const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','
 const BLN_PANJANG = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const lbl = k => { if (!k) return '-'; const [y,m] = k.split('-'); return BLN[+m-1] + ' ' + y; };
 const fmt = n => (n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
-const rp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');   // EYD: Rp tanpa spasi
 const rpPendek = n => { const a = Math.abs(n || 0);
-  if (a >= 1e9) return 'Rp ' + fmt(Math.round(n / 1e8) / 10) + ' M';
-  if (a >= 1e6) return 'Rp ' + fmt(Math.round(n / 1e5) / 10) + ' jt';
+  if (a >= 1e9) return 'Rp' + fmt(Math.round(n / 1e8) / 10) + ' miliar';
+  if (a >= 1e6) return 'Rp' + fmt(Math.round(n / 1e5) / 10) + ' juta';
   return rp(n); };
 
 /* ---------- ukuran layar ---------- */
@@ -322,7 +320,7 @@ async function call(action, ...args) {
       body: JSON.stringify({ action, args, pin: cfg.pin })
     });
   } catch (e) {
-    throw new Error('Tidak bisa terhubung ke server. Periksa internet atau URL API.');
+    throw new Error('Tidak dapat terhubung ke server. Periksa internet atau URL API.');
   }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error('Jawaban server tidak valid. Pastikan URL API benar dan akses deployment "Siapa saja".'); }
@@ -330,7 +328,7 @@ async function call(action, ...args) {
   return j.data;
 }
 
-const LinkSheet = ({ url, teks }) => url ? <div className="alert ok">{teks} <a href={url} target="_blank" rel="noopener">Buka sheet ↗</a></div> : null;
+const LinkSheet = ({ url, teks }) => url ? <div className="alert ok">{teks} <a href={url} target="_blank" rel="noopener">Buka Lembar Kerja ↗</a></div> : null;
 const Alert = ({ err, ok }) => <>{err && <div className="alert err">{err}</div>}{ok && <div className="alert ok">{ok}</div>}</>;
 
 /* ---------- filter periode & outlet (dipakai Rekap dan Rencana) ---------- */
@@ -339,11 +337,11 @@ function FilterPeriode({ meta, dari, setDari, sampai, setSampai, pilih, setPilih
   return (
     <>
       <div className="filters">
-        <div><label className="l">{labelDari || 'Dari bulan'}</label>
+        <div><label className="l">{labelDari || 'Dari Bulan'}</label>
           <select value={dari} onChange={e => setDari(e.target.value)}>
             {meta.bulan.map(b => <option key={b} value={b}>{lbl(b)}</option>)}
           </select></div>
-        <div><label className="l">Sampai bulan</label>
+        <div><label className="l">Sampai Bulan</label>
           <select value={sampai} onChange={e => setSampai(e.target.value)}>
             {meta.bulan.map(b => <option key={b} value={b}>{lbl(b)}</option>)}
           </select></div>
@@ -352,7 +350,7 @@ function FilterPeriode({ meta, dari, setDari, sampai, setSampai, pilih, setPilih
       <div style={{marginTop:12}}>
         <label className="l">Outlet {pilih.length ? `(${pilih.length} dipilih)` : ''}</label>
         <div className="chips">
-          <button className={'chip' + (!pilih.length ? ' on' : '')} onClick={() => setPilih([])}>Semua outlet</button>
+          <button className={'chip' + (!pilih.length ? ' on' : '')} onClick={() => setPilih([])}>Semua Outlet</button>
           {meta.outlet.map(o => <button key={o} className={'chip' + (pilih.includes(o) ? ' on' : '')} onClick={() => toggle(o)}>{o}</button>)}
         </div>
       </div>
@@ -399,7 +397,7 @@ function Rekap({ meta, layar }) {
   /* ---------- edit data (satu bulan) ---------- */
   const bisaEdit = data && data.dari === data.sampai;
   const mulaiEdit = () => {
-    if (!bisaEdit) { setErr('Untuk mengedit, pilih satu bulan saja (Dari bulan = Sampai bulan), lalu klik Tampilkan.'); return; }
+    if (!bisaEdit) { setErr('Untuk mengedit, pilih satu bulan saja (Dari Bulan = Sampai Bulan), lalu klik Tampilkan.'); return; }
     setErr(''); setOk(''); setMode('outlet'); setDraft({}); setEdit(true);
   };
   const dr = b => draft[b.nama] || { nama: b.nama, satuan: b.satuan, qO: { ...b.qO } };
@@ -435,23 +433,23 @@ function Rekap({ meta, layar }) {
 
   return (
     <>
-      <div className="page-h"><div><h2>Rekap pemakaian</h2><p>Jumlah bahan yang diambil tiap outlet dari gudang</p></div></div>
+      <div className="page-h"><div><h2>Rekap Pemakaian</h2><p>Jumlah bahan yang diambil tiap outlet dari gudang.</p></div></div>
       <div className="card">
         <FilterPeriode {...{ meta, dari, setDari, sampai, setSampai, pilih, setPilih }}>
           <div className="aksi">
             <button className="btn btn-pri" onClick={proses} disabled={loading}>{loading ? 'Memproses…' : 'Tampilkan'}</button>
-            <button className="btn btn-sec" onClick={ekspor} disabled={loading || !data || edit}>Simpan ke sheet</button>
+            <button className="btn btn-sec" onClick={ekspor} disabled={loading || !data || edit}>Simpan ke Lembar Kerja</button>
           </div>
         </FilterPeriode>
         <Alert err={err} ok={ok} />
-        <LinkSheet url={link} teks="Sheet LAPORAN sudah diperbarui." />
+        <LinkSheet url={link} teks="Lembar LAPORAN sudah diperbarui." />
       </div>
 
       {data && (
         <>
           <div className="ringkas">
-            <div className="utama"><div className="k">Total biaya bahan</div><div className="v">{rp(data.totalNilai)}</div>
-              <div className="s">{lbl(data.dari)} – {lbl(data.sampai)} · {data.bahan.length} jenis bahan</div></div>
+            <div className="utama"><div className="k">Total Biaya Bahan</div><div className="v">{rp(data.totalNilai)}</div>
+              <div className="s">{lbl(data.dari)}—{lbl(data.sampai)}, {data.bahan.length} jenis bahan</div></div>
             {data.outlets.map(o => (
               <div key={o}><div className="k">{o}</div><div className="v">{layar === 'hp' ? rpPendek(data.nilaiOutlet[o]) : rp(data.nilaiOutlet[o])}</div>
                 <div className="s">{data.totalNilai ? fmt(Math.round(data.nilaiOutlet[o] / data.totalNilai * 1000) / 10) : 0}% dari total</div></div>
@@ -462,31 +460,31 @@ function Rekap({ meta, layar }) {
             <div className="toolbar">
               <div className="row">
                 {!edit && <div className="seg">
-                  <button className={mode==='outlet'?'on':''} onClick={() => setMode('outlet')}>Per outlet</button>
-                  <button className={mode==='bulan'?'on':''} onClick={() => setMode('bulan')}>Per bulan</button>
+                  <button className={mode==='outlet'?'on':''} onClick={() => setMode('outlet')}>Per Outlet</button>
+                  <button className={mode==='bulan'?'on':''} onClick={() => setMode('bulan')}>Per Bulan</button>
                 </div>}
                 <select value={urut} onChange={e => setUrut(e.target.value)} style={{width:'auto'}}>
-                  <option value="nama">Urut nama</option>
-                  <option value="besar">Biaya terbesar</option>
+                  <option value="nama">Urutkan: Nama</option>
+                  <option value="besar">Urutkan: Biaya Terbesar</option>
                 </select>
                 {!edit
-                  ? <button className="btn btn-sec" onClick={mulaiEdit}>Edit data</button>
+                  ? <button className="btn btn-sec" onClick={mulaiEdit}>Edit Data</button>
                   : <>
-                      <button className="btn btn-pri" onClick={simpanEdit} disabled={loading}>{loading ? 'Menyimpan…' : `Simpan perubahan${jmlUbah ? ' (' + jmlUbah + ')' : ''}`}</button>
+                      <button className="btn btn-pri" onClick={simpanEdit} disabled={loading}>{loading ? 'Menyimpan…' : `Simpan Perubahan${jmlUbah ? ' (' + jmlUbah + ')' : ''}`}</button>
                       <button className="btn btn-sec" onClick={batalEdit} disabled={loading}>Batal</button>
                     </>}
               </div>
               <input className="cari" placeholder="Cari bahan…" value={cari} onChange={e => setCari(e.target.value)} />
             </div>
             {edit && <div className="alert" style={{background:'var(--oranye-soft)',color:'var(--warn)',marginTop:0,marginBottom:10}}>
-              Mode edit {lbl(data.dari)}: ubah nama barang, jumlah per outlet, atau satuan, lalu klik Simpan perubahan.
+              Mode edit {lbl(data.dari)}: ubah nama barang, jumlah per outlet, atau satuan, lalu klik Simpan Perubahan.
               Jumlah 0 menghapus baris outlet itu. Nilai (Rp) ikut disesuaikan dengan harga per satuan.</div>}
 
             {!bahan.length ? <div className="msg">Tidak ada bahan untuk pilihan ini.</div> : layar === 'hp' ? (
               <div className="list">
                 {bahan.map(b => edit ? (
                   <div key={b.nama} className={'item' + (draft[b.nama] ? ' pilih' : '')}>
-                    <label className="l">Nama barang</label>
+                    <label className="l">Nama Barang</label>
                     <input value={dr(b).nama} onChange={e => setD(b, { nama: e.target.value })} />
                     <div className="mini" style={{gridTemplateColumns:'repeat(auto-fill,minmax(130px,1fr))'}}>
                       {data.outlets.map(o => <div key={o}><span className="muted">{o}</span>
@@ -510,10 +508,10 @@ function Rekap({ meta, layar }) {
               <div className="tbl-wrap">
                 <table>
                   <thead><tr>
-                    <th className="sticky">Nama barang</th>
+                    <th className="sticky">Nama Barang</th>
                     {kolom.map(k => <th key={k} className="n">{judulKol(k)}</th>)}
                     <th>Satuan</th><th className="n tot">Total</th><th className="n">Nilai (Rp)</th>
-                    {layar === 'pc' && <th style={{minWidth:90}}>Porsi biaya</th>}
+                    {layar === 'pc' && <th style={{minWidth:90}}>Porsi Biaya</th>}
                   </tr></thead>
                   <tbody>
                     {bahan.map(b => edit ? (
@@ -538,7 +536,7 @@ function Rekap({ meta, layar }) {
                     ))}
                   </tbody>
                   <tfoot><tr>
-                    <td className="sticky">Total biaya bahan</td>
+                    <td className="sticky">Total Biaya Bahan</td>
                     {kolom.map(k => <td key={k}></td>)}<td></td><td></td>
                     <td className="n">{rp(data.totalNilai)}</td>{layar === 'pc' && <td></td>}
                   </tr></tfoot>
@@ -643,7 +641,7 @@ async function buatGambarOrder(rows, tanggal) {
   // kepala ringkas: logo · judul · tanggal (kanan)
   try { const img = new Image(); img.src = 'logo.png'; await img.decode(); x.drawImage(img, P, 22, 60, 60); } catch (e) {}
   x.textBaseline = 'middle';
-  const sub = 'Minum.Es · ' + tanggal + ' · ' + data.length + ' barang';
+  const sub = 'Minum.Es, ' + tanggal + ', ' + data.length + ' barang';
   x.fillStyle = '#1c1c1c'; x.font = font(800, 36); x.textAlign = 'left';
   if (duaKol) {
     x.fillText('Daftar Pesanan Bahan Baku', P + 76, 52);
@@ -659,9 +657,9 @@ async function buatGambarOrder(rows, tanggal) {
     let y = headerH;
     x.fillStyle = '#1c1c1c'; x.fillRect(x0, y, kolW, theadH);
     x.fillStyle = '#ffffff'; x.font = font(700, 22);
-    x.textAlign = 'center'; x.fillText('No', x0 + colNo / 2, y + theadH / 2);
+    x.textAlign = 'center'; x.fillText('No.', x0 + colNo / 2, y + theadH / 2);
     x.textAlign = 'left'; x.fillText('Barang', x0 + colNo + 10, y + theadH / 2);
-    x.fillText('Jumlah pesanan', x0 + colNo + colBrg + 10, y + theadH / 2);
+    x.fillText('Jumlah Pesanan', x0 + colNo + colBrg + 10, y + theadH / 2);
     y += theadH;
     isi.forEach((r, i) => {
       const h = tinggi(r);
@@ -682,7 +680,7 @@ async function buatGambarOrder(rows, tanggal) {
   return await new Promise(res => c.toBlob(res, 'image/png'));
 }
 
-const LabelBeli = ({ h, g }) => !h.lengkap ? <span className="beli tanya">Lengkapi master</span>
+const LabelBeli = ({ h, g }) => !h.lengkap ? <span className="beli tanya">Lengkapi Master</span>
   : (!h.B && !h.K) ? <span className="beli nol">Cukup</span> : <span className="beli">{beliTxt(h, g)}</span>;
 
 function Rencana({ meta, layar }) {
@@ -803,9 +801,9 @@ function Rencana({ meta, layar }) {
     return (
       <div className="nama-pes">
         {o.length > 1
-          ? <label className="np pilih" title="Ganti merk">
-              <span>{namaKirim(g)} <span className="panah">▾ {o.length} merk</span></span>
-              <select value={namaKirim(g)} onChange={e => setPilihNama(p => ({ ...p, [g.nama]: e.target.value }))} aria-label={'Pilih merk pesanan ' + g.nama}>
+          ? <label className="np pilih" title="Ganti merek">
+              <span>{namaKirim(g)} <span className="panah">▾ {o.length} merek</span></span>
+              <select value={namaKirim(g)} onChange={e => setPilihNama(p => ({ ...p, [g.nama]: e.target.value }))} aria-label={'Pilih merek pesanan ' + g.nama}>
                 {o.map(v => <option key={v} value={v}>{v}</option>)}
               </select>
             </label>
@@ -871,8 +869,8 @@ function Rencana({ meta, layar }) {
     }
     setErr(''); setLink('');
     const lewat = [jmlCukup() - jmlBelumLengkap() > 0 ? (jmlCukup() - jmlBelumLengkap()) + ' jumlah pesanannya 0' : '', jmlBelumLengkap() ? jmlBelumLengkap() + ' isi kemasannya belum lengkap' : ''].filter(Boolean).join(', ');
-    if (ok) setOk(list.length + ' barang disalin. Tempel di WhatsApp ke supplier.' + (lewat ? ' Dilewati: ' + lewat + '.' : ''));
-    else setErr('Browser menolak menyalin otomatis. Gunakan tombol Cetak, atau coba lagi di Chrome.');
+    if (ok) setOk(list.length + ' barang disalin. Tempelkan di WhatsApp ke pemasok.' + (lewat ? ' Dilewati: ' + lewat + '.' : ''));
+    else setErr('Peramban menolak menyalin otomatis. Gunakan tombol Cetak atau coba lagi di Chrome.');
   };
 
   const cetak = () => {
@@ -887,7 +885,7 @@ function Rencana({ meta, layar }) {
     setErr(''); setOk(''); setLink('');
     const tanggal = tglHariIni();
     const blob = await buatGambarOrder(list.map(x => ({ barang: x.namaKirim, jumlah: x.jumlah })), tanggal);
-    if (!blob) { setErr('Gambar gagal dibuat di browser ini.'); return; }
+    if (!blob) { setErr('Gambar gagal dibuat di peramban ini.'); return; }
     const namaFile = 'Daftar-Pesanan-' + new Date().toLocaleDateString('id-ID').replace(/\//g, '-') + '.png';
     const file = new File([blob], namaFile, { type: 'image/png' });
     // HP: menu Bagikan (WhatsApp, dll.)
@@ -901,7 +899,7 @@ function Rencana({ meta, layar }) {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     let tersalin = false;
     try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); tersalin = true; } } catch (e) {}
-    setOk('Gambar ' + namaFile + ' sudah diunduh' + (tersalin ? ' dan disalin. Buka chat supplier di WhatsApp Web lalu tekan Ctrl+V.' : '. Lampirkan file itu di WhatsApp.'));
+    setOk('Gambar ' + namaFile + ' sudah diunduh' + (tersalin ? ' dan disalin. Buka percakapan pemasok di WhatsApp Web, lalu tekan Ctrl+V.' : '. Lampirkan berkas itu di WhatsApp.'));
   };
 
   const inputPesanan = x => {
@@ -946,63 +944,63 @@ function Rencana({ meta, layar }) {
 
   return (
     <>
-      <div className="page-h"><div><h2>Rencana belanja gudang</h2><p>Berapa yang perlu dibeli supaya stok cukup untuk beberapa bulan ke depan</p></div></div>
+      <div className="page-h"><div><h2>Rencana Belanja Gudang</h2><p>Jumlah yang perlu dibeli agar stok cukup untuk beberapa bulan ke depan.</p></div></div>
       <div className="card">
-        <FilterPeriode {...{ meta, dari, setDari, sampai, setSampai, pilih, setPilih }} labelDari="Dasar pemakaian dari">
+        <FilterPeriode {...{ meta, dari, setDari, sampai, setSampai, pilih, setPilih }} labelDari="Dasar Pemakaian dari">
           <div><label className="l">Persediaan untuk</label>
             <div className="inline-num"><input type="number" inputMode="numeric" min="1" max="24" value={bulan} onChange={e => setBulan(e.target.value)} /><span>bulan</span></div></div>
-          <div><label className="l">Cadangan tambahan</label>
+          <div><label className="l">Cadangan Tambahan</label>
             <div className="inline-num"><input type="number" inputMode="numeric" min="0" max="100" value={cad} onChange={e => setCad(e.target.value)} /><span>%</span></div></div>
-          <div className="aksi"><button className="btn btn-sec" onClick={muat} disabled={loading}>{loading ? 'Memuat…' : 'Muat ulang data'}</button></div>
+          <div className="aksi"><button className="btn btn-sec" onClick={muat} disabled={loading}>{loading ? 'Memuat…' : 'Muat Ulang Data'}</button></div>
         </FilterPeriode>
-        <p className="note">Ganti bulan dasar atau outlet, lalu klik Muat ulang data. Persediaan, cadangan dan stok langsung dihitung ulang.</p>
+        <p className="note">Ganti bulan dasar atau outlet, lalu klik Muat Ulang Data. Persediaan, cadangan, dan stok langsung dihitung ulang.</p>
         <Alert err={err} ok={ok} />
-        <LinkSheet url={link} teks="Sheet RENCANA BELANJA sudah diperbarui." />
+        <LinkSheet url={link} teks="Lembar RENCANA BELANJA sudah diperbarui." />
       </div>
 
       {data && (
         <>
           <div className="ringkas">
-            <div className="utama"><div className="k">Estimasi pesanan dipilih</div><div className="v">{rp(totalBiaya)}</div>
-              <div className="s">{terpilih.length} barang · persediaan {bulan} bulan</div></div>
-            <div><div className="k">Perlu dibeli</div><div className="v">{jmlPerlu}</div><div className="s">dari {hasilSemua.length} barang</div></div>
-            <div><div className="k">Dasar pemakaian</div><div className="v" style={{fontSize:16}}>{lbl(data.dari)} – {lbl(data.sampai)}</div>
+            <div className="utama"><div className="k">Estimasi Pesanan Dipilih</div><div className="v">{rp(totalBiaya)}</div>
+              <div className="s">{terpilih.length} barang, persediaan {bulan} bulan</div></div>
+            <div><div className="k">Perlu Dibeli</div><div className="v">{jmlPerlu}</div><div className="s">dari {hasilSemua.length} barang</div></div>
+            <div><div className="k">Dasar Pemakaian</div><div className="v" style={{fontSize:16}}>{lbl(data.dari)}—{lbl(data.sampai)}</div>
               <div className="s">rata-rata dari {data.jmlBulan} bulan</div></div>
-            {belumLengkap > 0 && <div><div className="k">Master belum lengkap</div><div className="v" style={{color:'var(--warn)'}}>{belumLengkap}</div>
-              <div className="s"><a href={data.url} target="_blank" rel="noopener">Buka MASTER/KONVERSI</a></div></div>}
+            {belumLengkap > 0 && <div><div className="k">Master Belum Lengkap</div><div className="v" style={{color:'var(--warn)'}}>{belumLengkap}</div>
+              <div className="s"><a href={data.url} target="_blank" rel="noopener">Buka Lembar MASTER/KONVERSI</a></div></div>}
           </div>
 
           <div className="card">
             <div className="toolbar">
               <div className="seg">
                 <button className={tampil==='semua'?'on':''} onClick={() => setTampil('semua')}>Semua</button>
-                <button className={tampil==='perlu'?'on':''} onClick={() => setTampil('perlu')}>Perlu dibeli</button>
+                <button className={tampil==='perlu'?'on':''} onClick={() => setTampil('perlu')}>Perlu Dibeli</button>
                 <button className={tampil==='dipilih'?'on':''} onClick={() => setTampil('dipilih')}>Dipilih</button>
               </div>
               {layar !== 'hp' ? (
                 <div className="row">
-                  <button className="btn btn-sec" onClick={salin}>Salin daftar</button>
-                  <button className="btn btn-sec" onClick={bagikan}>Bagikan gambar</button>
+                  <button className="btn btn-sec" onClick={salin}>Salin Daftar</button>
+                  <button className="btn btn-sec" onClick={bagikan}>Bagikan Gambar</button>
                   <button className="btn btn-sec" onClick={cetak}>Cetak</button>
-                  <button className="btn btn-sec" onClick={simpan} disabled={loading || !ubahStok}>Simpan stok gudang</button>
-                  <button className="btn btn-pri" onClick={ekspor} disabled={loading}>Simpan rencana ke sheet</button>
+                  <button className="btn btn-sec" onClick={simpan} disabled={loading || !ubahStok}>Simpan Stok Gudang</button>
+                  <button className="btn btn-pri" onClick={ekspor} disabled={loading}>Simpan Rencana ke Lembar Kerja</button>
                 </div>
               ) : (
                 <div className="row" style={{width:'100%'}}>
-                  <button className="btn btn-pri" style={{flex:'1 1 100%'}} onClick={bagikan}>Bagikan gambar</button>
-                  <button className="btn btn-sec grow" onClick={salin}>Salin daftar</button>
+                  <button className="btn btn-pri" style={{flex:'1 1 100%'}} onClick={bagikan}>Bagikan Gambar</button>
+                  <button className="btn btn-sec grow" onClick={salin}>Salin Daftar</button>
                   <button className="btn btn-sec grow" onClick={cetak}>Cetak</button>
                 </div>
               )}
             </div>
             <div className="row" style={{marginBottom:10}}>
-              <span className="muted" style={{fontSize:12.5}}>Pilih cepat:</span>
-              <button className="chip" onClick={pilihPerlu}>Yang perlu dibeli</button>
+              <span className="muted" style={{fontSize:12.5}}>Pilih Cepat:</span>
+              <button className="chip" onClick={pilihPerlu}>Yang Perlu Dibeli</button>
               <button className="chip" onClick={() => pilihBanyak(hasilSemua, true)}>Semua</button>
               <button className="chip" onClick={() => setDipilih({})}>Kosongkan</button>
-              {jmlDiubah > 0 && <button className="chip" onClick={() => setPesan({})}>↺ Semua pesanan ke saran ({jmlDiubah})</button>}
+              {jmlDiubah > 0 && <button className="chip" onClick={() => setPesan({})}>↺ Kembalikan Semua ke Saran ({jmlDiubah})</button>}
               <label className="row" style={{gap:6,fontSize:13,marginLeft:'auto'}}>
-                <input type="checkbox" checked={tanpaKonv} onChange={e => setTanpaKonv(e.target.checked)} /> Bahan tanpa konversi
+                <input type="checkbox" checked={tanpaKonv} onChange={e => setTanpaKonv(e.target.checked)} /> Bahan Tanpa Konversi
               </label>
             </div>
 
@@ -1013,25 +1011,25 @@ function Rencana({ meta, layar }) {
                     <div className="item-h">
                       <input type="checkbox" checked={isPilih(g.nama)} onChange={e => pilihBarang(g.nama, e.target.checked)} aria-label={'Pilih ' + g.nama} style={{marginTop:2}} />
                       <div className="nama">{pilihanNama(g)}
-                        <small>Di aplikasi: {g.nama}{!g.diatur ? ' · tanpa konversi' : !h.lengkap ? ' · isi kemasan belum lengkap' : ''}</small>
+                        <small>Di aplikasi: {g.nama}{!g.diatur ? ' (tanpa konversi)' : !h.lengkap ? ' (isi kemasan belum lengkap)' : ''}</small>
                       </div>
                     </div>
                     <div className="kv">
-                      <span>Saran jumlah pesanan</span><span><LabelBeli h={h} g={g} /></span>
+                      <span>Saran Jumlah Pesanan</span><span><LabelBeli h={h} g={g} /></span>
                       {h.lengkap ? <>
-                        <span>Rata-rata / bulan</span><span>{qtyPendek(h.rata, g)}</span>
-                        <span>Kebutuhan {bulan} bulan</span><span>{qtyPendek(h.butuh, g)}</span>
+                        <span>Rata-rata/Bulan</span><span>{qtyPendek(h.rata, g)}</span>
+                        <span>Kebutuhan {bulan} Bulan</span><span>{qtyPendek(h.butuh, g)}</span>
                       </> : <>
-                        <span>Kebutuhan {bulan} bulan</span><span>{h.perSumber.map(s => fmt(s.butuh) + ' ' + s.satuan).join(' + ')}</span>
+                        <span>Kebutuhan {bulan} Bulan</span><span>{h.perSumber.map(s => fmt(s.butuh) + ' ' + s.satuan).join(' + ')}</span>
                       </>}
-                      <span>Estimasi biaya</span><span>{biayaPesanan(x) ? (h.lengkap ? '' : '± ') + rp(biayaPesanan(x)) : '–'}</span>
+                      <span>Estimasi Biaya</span><span>{biayaPesanan(x) ? (h.lengkap ? '' : '± ') + rp(biayaPesanan(x)) : '–'}</span>
                     </div>
                     <div className="dua-in">
-                      <div><label className="l" style={{marginTop:10,marginBottom:0}}>Stok di gudang</label>{inputStok(g)}</div>
-                      <div><label className="l" style={{marginTop:10,marginBottom:0}}>Jumlah pesanan</label>{inputPesanan(x)}</div>
+                      <div><label className="l" style={{marginTop:10,marginBottom:0}}>Stok di Gudang</label>{inputStok(g)}</div>
+                      <div><label className="l" style={{marginTop:10,marginBottom:0}}>Jumlah Pesanan</label>{inputPesanan(x)}</div>
                     </div>
                     <button className="linkbtn" style={{marginTop:8}} onClick={() => setBuka(b => ({ ...b, [g.nama]: !b[g.nama] }))}>
-                      {buka[g.nama] ? 'Tutup rincian' : 'Lihat rincian'}
+                      {buka[g.nama] ? 'Tutup Rincian' : 'Lihat Rincian'}
                     </button>
                     {buka[g.nama] && rinci(g)}
                   </div>
@@ -1042,11 +1040,11 @@ function Rencana({ meta, layar }) {
                 <table className="tbl-rencana">
                   <thead><tr>
                     <th className="sticky"><span className="row" style={{gap:10,flexWrap:'nowrap'}}>
-                      <input type="checkbox" title="Pilih semua yang tampil" checked={semuaTampilDipilih} onChange={e => pilihBanyak(hasil, e.target.checked)} />Nama pesanan</span></th>
-                    <th className="n">Kebutuhan {bulan} bln</th>
-                    <th style={{minWidth:150}}>Stok gudang</th>
-                    <th style={{whiteSpace:'normal',width:110}}>Saran jumlah pesanan</th>
-                    <th>Jumlah pesanan</th>
+                      <input type="checkbox" title="Pilih semua yang tampil" checked={semuaTampilDipilih} onChange={e => pilihBanyak(hasil, e.target.checked)} />Nama Pesanan</span></th>
+                    <th className="n">Kebutuhan {bulan} Bulan</th>
+                    <th style={{minWidth:150}}>Stok Gudang</th>
+                    <th style={{whiteSpace:'normal',width:110}}>Saran Jumlah Pesanan</th>
+                    <th>Jumlah Pesanan</th>
                     <th className="n">Estimasi</th>
                   </tr></thead>
                   <tbody>
@@ -1058,12 +1056,12 @@ function Rencana({ meta, layar }) {
                             <div style={{minWidth:0,flex:1}}>
                               {pilihanNama(g)}
                               <button className="linkbtn app-nama" onClick={() => setBuka(b => ({ ...b, [g.nama]: !b[g.nama] }))}>
-                                {buka[g.nama] ? '▾' : '▸'} {namaKirim(g) !== g.nama || opsiNama(g).length > 1 ? g.nama : 'rincian'}</button>
+                                {buka[g.nama] ? '▾' : '▸'} {namaKirim(g) !== g.nama || opsiNama(g).length > 1 ? g.nama : 'Rincian'}</button>
                               {!g.diatur && <span className="tag abu" style={{marginLeft:6}}>tanpa konversi</span>}
                             </div>
                           </span></td>
                           {h.lengkap
-                            ? <td className="n">{qtyPendek(h.butuh, g)}<div className="muted" style={{fontSize:11.5}}>{qtyPendek(h.rata, g)} / bulan</div></td>
+                            ? <td className="n">{qtyPendek(h.butuh, g)}<div className="muted" style={{fontSize:11.5}}>{qtyPendek(h.rata, g)}/bulan</div></td>
                             : <td className="n muted">{h.perSumber.map(s => fmt(s.butuh) + ' ' + s.satuan).join(' + ')}</td>}
                           <td style={{paddingTop:4,paddingBottom:4}}><div style={{marginTop:-10}}>{inputStok(g)}</div>
                             {h.lengkap && h.stok > 0 && stok[g.nama] && stok[g.nama].u !== g.besar && satuanOpsi(g).length > 1 &&
@@ -1076,13 +1074,13 @@ function Rencana({ meta, layar }) {
                       </React.Fragment>
                     ); })}
                   </tbody>
-                  <tfoot><tr><td className="sticky">Total pesanan dipilih ({terpilih.length} barang)</td><td></td><td></td><td></td><td></td><td className="n">{rp(totalBiaya)}</td></tr></tfoot>
+                  <tfoot><tr><td className="sticky">Total Pesanan Dipilih ({terpilih.length} Barang)</td><td></td><td></td><td></td><td></td><td className="n">{rp(totalBiaya)}</td></tr></tfoot>
                 </table>
               </div>
             )}
             <p className="note">
               Saran jumlah pesanan = rata-rata pemakaian per bulan × {bulan} bulan{+cad ? ` + ${cad}%` : ''} − stok gudang, dibulatkan ke atas ke satuan beli.
-              Jumlah pesanan awalnya sama dengan saran dan boleh Anda ubah (↺ mengembalikan ke saran). Salin, Bagikan gambar, Cetak dan estimasi biaya memakai Jumlah pesanan dari barang yang dicentang.
+              Jumlah pesanan awalnya sama dengan saran dan dapat Anda ubah (↺ mengembalikan ke saran). Salin Daftar, Bagikan Gambar, Cetak, dan estimasi biaya memakai jumlah pesanan dari barang yang dicentang.
             </p>
           </div>
 
@@ -1099,12 +1097,12 @@ function Rencana({ meta, layar }) {
                 <div className="cetak-h">
                   <img src="logo.png" alt="" />
                   <h1>Daftar Pesanan Bahan Baku</h1>
-                  <p>Minum.Es · {tglHariIni()} · {d.length} barang</p>
+                  <p>Minum.Es, {tglHariIni()}, {d.length} barang</p>
                 </div>
                 <div className={'cetak-kol' + (duaKol ? ' dua' : '')}>
                   {kol.map((isi, k) => (
                     <table key={k}>
-                      <thead><tr><th className="no">No</th><th>Barang</th><th className="jml">Jumlah pesanan</th></tr></thead>
+                      <thead><tr><th className="no">No.</th><th>Barang</th><th className="jml">Jumlah Pesanan</th></tr></thead>
                       <tbody>
                         {isi.map((x, i) => (
                           <tr key={x.g.nama}>
@@ -1124,9 +1122,9 @@ function Rencana({ meta, layar }) {
           {edNama && (
             <div className="overlay" role="dialog" aria-modal="true" aria-label="Ubah nama pesanan" onKeyDown={e => e.key === 'Escape' && setEdNama(null)}>
               <div className="dialog">
-                <h3 style={{margin:'0 0 2px'}}>Nama pesanan</h3>
+                <h3 style={{margin:'0 0 2px'}}>Nama Pesanan</h3>
                 <p className="muted" style={{margin:'0 0 12px',fontSize:13}}>Barang di aplikasi: <b style={{color:'var(--ink)'}}>{edNama.nama}</b>.
-                  Isi nama/merk yang dipakai saat order ke supplier. Nama paling atas jadi pilihan utama.</p>
+                  Isi nama atau merek yang dipakai saat memesan ke pemasok. Nama paling atas menjadi pilihan utama.</p>
                 {edNama.opsi.map((v, i) => (
                   <div key={i} className="opsi-row">
                     <span className="muted" style={{width:18,textAlign:'right'}}>{i + 1}</span>
@@ -1138,10 +1136,10 @@ function Rencana({ meta, layar }) {
                       onClick={() => setEdNama(d => ({ ...d, opsi: d.opsi.filter((_, j) => j !== i) }))}>✕</button>
                   </div>
                 ))}
-                <button className="chip" style={{marginTop:6}} onClick={() => setEdNama(d => ({ ...d, opsi: [...d.opsi, ''] }))}>+ Tambah merk lain</button>
+                <button className="chip" style={{marginTop:6}} onClick={() => setEdNama(d => ({ ...d, opsi: [...d.opsi, ''] }))}>+ Tambah Merek Lain</button>
                 <div className="row" style={{justifyContent:'flex-end',marginTop:16}}>
                   <button className="btn btn-sec" onClick={() => setEdNama(null)} disabled={loading}>Batal</button>
-                  <button className="btn btn-pri" onClick={simpanNama} disabled={loading}>{loading ? 'Menyimpan…' : 'Simpan nama'}</button>
+                  <button className="btn btn-pri" onClick={simpanNama} disabled={loading}>{loading ? 'Menyimpan…' : 'Simpan Nama'}</button>
                 </div>
               </div>
             </div>
@@ -1150,8 +1148,8 @@ function Rencana({ meta, layar }) {
           {layar === 'hp' && (
             <div className="sumbar">
               <div className="t"><b>{rpPendek(totalBiaya)}</b><small>{terpilih.length} barang dipilih</small></div>
-              {ubahStok && <button className="btn btn-sec" onClick={simpan} disabled={loading}>Simpan stok</button>}
-              <button className="btn" onClick={ekspor} disabled={loading}>{loading ? '…' : 'Simpan rencana'}</button>
+              {ubahStok && <button className="btn btn-sec" onClick={simpan} disabled={loading}>Simpan Stok</button>}
+              <button className="btn" onClick={ekspor} disabled={loading}>{loading ? '…' : 'Simpan Rencana'}</button>
             </div>
           )}
         </>
@@ -1188,8 +1186,8 @@ function Impor({ onDone, layar }) {
 
   const impor = () => {
     const pilihan = rows.filter(r => r.pilih).map(r => ({ sheet: r.sheet, outlet: r.outlet, bulanKey: r.bulanKey }));
-    if (!pilihan.length) { setErr('Pilih minimal satu sheet.'); return; }
-    if (pilihan.some(p => !p.bulanKey)) { setErr('Tentukan bulan untuk setiap sheet yang dipilih.'); return; }
+    if (!pilihan.length) { setErr('Pilih minimal satu lembar.'); return; }
+    if (pilihan.some(p => !p.bulanKey)) { setErr('Tentukan bulan untuk setiap lembar yang dipilih.'); return; }
     setErr(''); setLoading(true);
     call('doImport', sumber, pilihan)
       .then(r => { setOk(`Tersimpan: ${r.laporan} laporan, ${r.baris} baris bahan.`); setPrev(null); onDone(); })
@@ -1201,7 +1199,7 @@ function Impor({ onDone, layar }) {
     return (
       <div className="row" style={{flexWrap:'nowrap',gap:6}}>
         <select value={m} onChange={e => setBulan(i, y, +e.target.value)} aria-label="Bulan">
-          <option value={0}>Pilih bulan</option>
+          <option value={0}>Pilih Bulan</option>
           {BLN_PANJANG.map((b, j) => <option key={j} value={j+1}>{b}</option>)}
         </select>
         <select value={y} onChange={e => setBulan(i, +e.target.value, m || 1)} style={{width:96,flex:'none'}} aria-label="Tahun">
@@ -1213,26 +1211,26 @@ function Impor({ onDone, layar }) {
 
   return (
     <>
-      <div className="page-h"><div><h2>Impor laporan bulanan</h2><p>Masukkan laporan "Total pengeluaran bahan baku" (satu sheet per outlet)</p></div></div>
+      <div className="page-h"><div><h2>Impor Laporan Bulanan</h2><p>Masukkan laporan "Total Pengeluaran Bahan Baku" (satu lembar kerja per outlet).</p></div></div>
       <div className="card">
-        <label className="l">Link Google Sheets laporan</label>
+        <label className="l">Tautan Google Sheets Laporan</label>
         <div className="row" style={{flexWrap: layar === 'hp' ? 'wrap' : 'nowrap'}}>
           <input className="grow" placeholder="https://docs.google.com/spreadsheets/d/…" value={sumber} onChange={e => setSumber(e.target.value)} />
-          <button className="btn btn-pri" onClick={baca} disabled={loading} style={layar === 'hp' ? {width:'100%'} : {}}>{loading && !prev ? 'Membaca…' : 'Baca laporan'}</button>
+          <button className="btn btn-pri" onClick={baca} disabled={loading} style={layar === 'hp' ? {width:'100%'} : {}}>{loading && !prev ? 'Membaca…' : 'Baca Laporan'}</button>
         </div>
-        <p className="note">Kosongkan link kalau sheet laporan sudah disalin ke spreadsheet rekap.</p>
+        <p className="note">Kosongkan tautan jika lembar laporan sudah disalin ke berkas rekap.</p>
         <Alert err={err} ok={ok} />
       </div>
 
       {prev && (
         <div className="card">
-          <div className="muted" style={{fontSize:13,marginBottom:10}}>File <b style={{color:'var(--ink)'}}>{prev.nama}</b>: {rows.length} sheet laporan ditemukan</div>
-          {!rows.length ? <div className="msg">Tidak ada sheet dengan kolom Nama Barang, Jumlah, Pemakaian, Satuan.</div> : (
+          <div className="muted" style={{fontSize:13,marginBottom:10}}>Berkas <b style={{color:'var(--ink)'}}>{prev.nama}</b>: {rows.length} lembar laporan ditemukan.</div>
+          {!rows.length ? <div className="msg">Tidak ada lembar yang memiliki kolom Nama Barang, Jumlah, Pemakaian, dan Satuan.</div> : (
             <>
               <div className="filters" style={{background:'var(--paper)',padding:10,borderRadius:8,marginBottom:10}}>
-                <div><label className="l">Bulan untuk semua sheet dicentang</label>
+                <div><label className="l">Bulan untuk Semua Lembar yang Dicentang</label>
                   <select value={semuaBln} onChange={e => setSemuaBln(+e.target.value)}>
-                    <option value={0}>Pilih bulan</option>
+                    <option value={0}>Pilih Bulan</option>
                     {BLN_PANJANG.map((b, j) => <option key={j} value={j+1}>{b}</option>)}
                   </select></div>
                 <div><label className="l">Tahun</label>
@@ -1241,7 +1239,7 @@ function Impor({ onDone, layar }) {
                   </select></div>
                 <div className="aksi"><button className="btn btn-sec" onClick={terapkanSemua} disabled={!semuaBln}>Terapkan</button></div>
               </div>
-              {adaTanpaBulan && <div className="alert err" style={{marginTop:0,marginBottom:10}}>Ada sheet yang bulannya belum diketahui (laporan tanpa kop). Pilih bulannya lalu klik Terapkan.</div>}
+              {adaTanpaBulan && <div className="alert err" style={{marginTop:0,marginBottom:10}}>Ada lembar yang bulannya belum diketahui (laporan tanpa kop). Pilih bulannya, lalu klik Terapkan.</div>}
 
               {layar === 'hp' ? (
                 <div className="list">
@@ -1249,12 +1247,12 @@ function Impor({ onDone, layar }) {
                     <div key={r.sheet} className={'item' + (r.pilih ? ' pilih' : ' redup')}>
                       <div className="item-h">
                         <input type="checkbox" checked={r.pilih} onChange={e => ubah(i, { pilih: e.target.checked })} aria-label={'Impor ' + r.sheet} />
-                        <div className="nama">{r.sheet}<small>{r.jmlBahan} bahan · {rp(r.totalNilai)}{r.bulanTeks ? ' · tertulis ' + r.bulanTeks : ' · tanpa kop'}</small></div>
+                        <div className="nama">{r.sheet}<small>{r.jmlBahan} bahan, {rp(r.totalNilai)}{r.bulanTeks ? ', tertulis ' + r.bulanTeks : ', tanpa kop'}</small></div>
                         {r.sudahAda && <span className="tag">menimpa</span>}
                       </div>
                       <label className="l" style={{marginTop:10}}>Outlet</label>
                       <input value={r.outlet} onChange={e => ubah(i, { outlet: e.target.value })} />
-                      <label className="l" style={{marginTop:8}}>Bulan laporan</label>
+                      <label className="l" style={{marginTop:8}}>Bulan Laporan</label>
                       {pilihBulan(r, i)}
                     </div>
                   ))}
@@ -1262,7 +1260,7 @@ function Impor({ onDone, layar }) {
               ) : (
                 <div className="tbl-wrap">
                   <table>
-                    <thead><tr><th></th><th>Sheet</th><th>Outlet</th><th>Tertulis</th><th style={{minWidth:250}}>Bulan laporan</th><th className="n">Bahan</th><th className="n">Total biaya</th><th></th></tr></thead>
+                    <thead><tr><th></th><th>Lembar</th><th>Outlet</th><th>Tertulis</th><th style={{minWidth:250}}>Bulan Laporan</th><th className="n">Bahan</th><th className="n">Total Biaya</th><th></th></tr></thead>
                     <tbody>
                       {rows.map((r, i) => (
                         <tr key={r.sheet} className={r.pilih ? '' : 'dim'}>
@@ -1280,8 +1278,8 @@ function Impor({ onDone, layar }) {
                   </table>
                 </div>
               )}
-              <p className="note">Laporan hanya menulis nama bulan, jadi tahunnya diisi otomatis. Periksa sebelum mengimpor.</p>
-              <button className="btn btn-pri" onClick={impor} disabled={loading} style={layar === 'hp' ? {width:'100%'} : {}}>{loading ? 'Mengimpor…' : 'Impor ke data'}</button>
+              <p className="note">Laporan hanya mencantumkan nama bulan sehingga tahunnya diisi otomatis. Periksa sebelum mengimpor.</p>
+              <button className="btn btn-pri" onClick={impor} disabled={loading} style={layar === 'hp' ? {width:'100%'} : {}}>{loading ? 'Mengimpor…' : 'Impor ke Data'}</button>
             </>
           )}
         </div>
@@ -1304,16 +1302,16 @@ function Riwayat({ onChange, layar }) {
 
   return (
     <>
-      <div className="page-h"><div><h2>Data tersimpan</h2><p>Laporan bulanan yang sudah diimpor, per outlet</p></div></div>
+      <div className="page-h"><div><h2>Data Tersimpan</h2><p>Laporan bulanan yang sudah diimpor per outlet.</p></div></div>
       {!list ? <div className="msg">{err || 'Memuat…'}</div> : (
         <div className="card">
           <Alert err={err} />
-          {!list.length ? <div className="msg">Belum ada data. Impor laporan bulanan dulu.</div> : layar === 'hp' ? (
+          {!list.length ? <div className="msg">Belum ada data. Impor laporan bulanan terlebih dahulu.</div> : layar === 'hp' ? (
             <div className="list">
               {list.map(r => (
                 <div key={r.bulan + r.outlet} className="item">
                   <div className="item-h">
-                    <div className="nama">{r.outlet}<small>{lbl(r.bulan)} · {r.jmlBahan} jenis bahan</small></div>
+                    <div className="nama">{r.outlet}<small>{lbl(r.bulan)}, {r.jmlBahan} jenis bahan</small></div>
                     <div className="n" style={{fontWeight:700}}>{rpPendek(r.totalNilai)}</div>
                   </div>
                   <div style={{marginTop:8,textAlign:'right'}}><button className="btn btn-del" onClick={() => hapus(r)}>Hapus</button></div>
@@ -1323,7 +1321,7 @@ function Riwayat({ onChange, layar }) {
           ) : (
             <div className="tbl-wrap">
               <table>
-                <thead><tr><th>Bulan</th><th>Outlet</th><th className="n">Jenis bahan</th><th className="n">Total biaya</th><th></th></tr></thead>
+                <thead><tr><th>Bulan</th><th>Outlet</th><th className="n">Jenis Bahan</th><th className="n">Total Biaya</th><th></th></tr></thead>
                 <tbody>
                   {list.map(r => (
                     <tr key={r.bulan + r.outlet}>
@@ -1365,20 +1363,20 @@ function Pengaturan({ onMasuk, pesan }) {
 
   return (
     <div className="card login">
-      <div className="brand"><img src="logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan Baku<small>Rekap pemakaian & rencana belanja gudang</small></div></div>
+      <div className="brand"><img src="logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan Baku<small>Rekap pemakaian dan rencana belanja gudang</small></div></div>
       <form onSubmit={masuk}>
-        <label className="l">URL API (Web App Apps Script)</label>
+        <label className="l">URL API (Aplikasi Web Apps Script)</label>
         <input placeholder="https://script.google.com/macros/s/…/exec" value={url} onChange={e => setUrl(e.target.value)} />
         {dariConfig && <div className="muted" style={{fontSize:12,marginTop:4}}>Terisi otomatis dari config.js.</div>}
         <label className="l" style={{marginTop:12}}>PIN</label>
         <input type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={e => setPin(e.target.value)} />
         <div className="row" style={{marginTop:14}}>
           <button className="btn btn-pri grow" type="submit" disabled={loading}>{loading ? 'Menghubungkan…' : 'Masuk'}</button>
-          <button className="btn btn-sec" type="button" onClick={keluar}>Keluar dari perangkat ini</button>
+          <button className="btn btn-sec" type="button" onClick={keluar}>Keluar dari Perangkat Ini</button>
         </div>
       </form>
       <Alert err={err} ok={ok} />
-      <p className="note">URL dan PIN hanya disimpan di browser perangkat ini.</p>
+      <p className="note">URL dan PIN hanya disimpan di peramban perangkat ini.</p>
     </div>
   );
 }
@@ -1413,7 +1411,7 @@ function App() {
       ))}
     </nav>
   );
-  const kosong = <div className="msg">Belum ada data. Buka menu <b>Impor</b> untuk memasukkan laporan bulanan.</div>;
+  const kosong = <div className="msg">Belum ada data. Buka menu <b>Impor Laporan</b> untuk memasukkan laporan bulanan.</div>;
 
   return (
     <div className="shell">
