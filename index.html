@@ -136,10 +136,12 @@
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
   th,td{padding:8px 11px;border-bottom:1px solid var(--line-2);white-space:nowrap;background:#fff}
   thead th{position:sticky;top:0;background:#f6f8fa;text-align:left;z-index:2;font-size:12.5px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line)}
-  .tbl-rencana td.sticky{white-space:normal;min-width:180px;max-width:230px}
-  .tbl-rencana .stok-in select{min-width:84px}
-  .tbl-rencana .stok-in input{width:64px;flex:none}
-  .tbl-rencana .pesan-in input{width:58px}
+  .tbl-rencana td.sticky{white-space:normal;min-width:250px;max-width:300px}
+  .tbl-rencana .stok-in select{min-width:72px;padding-left:6px;padding-right:2px}
+  .tbl-rencana .stok-in input{width:54px;flex:none}
+  .tbl-rencana .pesan-in input{width:50px;padding-left:4px;padding-right:6px}
+  .tbl-rencana .pesan-in .sat{font-size:12px}
+  .tbl-rencana th,.tbl-rencana td{padding-left:8px;padding-right:8px}
   .tbl-rencana td.sticky .row{align-items:flex-start}
   .tbl-rencana td.sticky .tag{margin-left:30px}
   .sticky{position:sticky;left:0;z-index:1;border-right:1px solid var(--line-2)}
@@ -181,6 +183,7 @@
   .kv{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-top:8px;font-size:13.5px}
   .kv span:nth-child(odd){color:var(--muted)}
   .kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+  .kv .beli{font-size:13.5px}
   .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
   .mini div{background:var(--paper);border-radius:7px;padding:6px 8px;font-size:12.5px}
   .mini b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
@@ -188,6 +191,19 @@
   .stok-in input{flex:1;min-width:0}
   .stok-in select{width:auto;flex:0 0 auto;min-width:92px;max-width:60%}
   .stok-in input{min-width:64px}
+  .nama-pes{display:flex;align-items:center;gap:4px;min-width:0}
+  .nama-pes .np{font-weight:700;font-size:13.5px;white-space:normal;line-height:1.3}
+  .nama-pes .pilih{position:relative;cursor:pointer;border-bottom:1.5px dashed var(--hijau);padding-bottom:1px}
+  .nama-pes .pilih select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0;font-size:16px}
+  .nama-pes .pilih:focus-within{outline:2px solid var(--hijau-2);outline-offset:2px;border-radius:3px}
+  .nama-pes .panah{font-weight:600;font-size:11.5px;color:var(--hijau);white-space:nowrap}
+  .ubah-nama{all:unset;cursor:pointer;color:var(--hijau);font-weight:800;padding:2px 6px;border-radius:6px;flex:none}
+  .ubah-nama:hover{background:var(--hijau-soft)}
+  .app-nama{display:block;font-size:12px!important;color:var(--muted)!important;font-weight:500;margin-top:2px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+  .dialog{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+  .opsi-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .btn.kecil{min-height:36px;padding:6px 10px;flex:none}
   .pesan-in{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
   .pesan-in input{width:64px;min-width:52px;text-align:right}
   .pesan-in .sat{font-size:12.5px;color:var(--muted);white-space:nowrap}
@@ -687,6 +703,10 @@ function Rencana({ meta, layar }) {
   const [tanpaKonv, setTanpaKonv] = useState(true);
   const [buka, setBuka] = useState({});
   const [dipilih, setDipilih] = useState(null);    // { nama: true }
+  const [pilihNama, setPilihNama] = useState(() => {  // merk yang dipilih: { nama: namaPesanan }
+    try { return JSON.parse(localStorage.getItem('rencana_nama_pesanan') || '{}') || {}; } catch (e) { return {}; }
+  });
+  const [edNama, setEdNama] = useState(null);         // editor: { nama, opsi: [] }
   const [pesan, setPesan] = useState(() => {        // Jumlah pesanan yang diubah manual: { nama: { b, k } }
     try { return JSON.parse(localStorage.getItem('rencana_pesanan') || '{}') || {}; } catch (e) { return {}; }
   });
@@ -762,6 +782,39 @@ function Rencana({ meta, layar }) {
   const kembalikan = nama => setPesan(p => { const o = { ...p }; delete o[nama]; return o; });
   const jmlDiubah = Object.keys(pesan).length;
 
+  /* ---------- Nama pesanan (nama/merk untuk supplier) ---------- */
+  useEffect(() => { try { localStorage.setItem('rencana_nama_pesanan', JSON.stringify(pilihNama)); } catch (e) {} }, [pilihNama]);
+  const opsiNama = g => (g.namaPesanan && g.namaPesanan.length) ? g.namaPesanan : [g.nama];
+  const namaKirim = g => { const o = opsiNama(g); const p = pilihNama[g.nama]; return p && o.includes(p) ? p : o[0]; };
+  const bukaEditor = g => setEdNama({ nama: g.nama, dasar: g.dasar, besar: g.besar,
+    opsi: (g.namaPesanan && g.namaPesanan.length) ? [...g.namaPesanan] : [g.nama] });
+  const simpanNama = () => {
+    const opsi = edNama.opsi.map(v => v.trim()).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    if (!opsi.length) { setErr('Isi minimal satu nama pesanan.'); return; }
+    setLoading(true); setErr('');
+    call('simpanNamaPesanan', [{ nama: edNama.nama, opsi, dasar: edNama.dasar, besar: edNama.besar }]).then(() => {
+      setData(d => ({ ...d, barang: d.barang.map(g => g.nama === edNama.nama ? { ...g, namaPesanan: opsi } : g) }));
+      setPilihNama(p => { const o = { ...p }; if (!opsi.includes(o[edNama.nama])) delete o[edNama.nama]; return o; });
+      setOk('Nama pesanan ' + edNama.nama + ' tersimpan.'); setEdNama(null);
+    }).catch(e => setErr(e.message)).finally(() => setLoading(false));
+  };
+  const pilihanNama = g => {
+    const o = opsiNama(g);
+    return (
+      <div className="nama-pes">
+        {o.length > 1
+          ? <label className="np pilih" title="Ganti merk">
+              <span>{namaKirim(g)} <span className="panah">▾ {o.length} merk</span></span>
+              <select value={namaKirim(g)} onChange={e => setPilihNama(p => ({ ...p, [g.nama]: e.target.value }))} aria-label={'Pilih merk pesanan ' + g.nama}>
+                {o.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </label>
+          : <span className="np">{o[0]}</span>}
+        <button className="ubah-nama" onClick={() => bukaEditor(g)} title="Ubah nama pesanan" aria-label={'Ubah nama pesanan ' + g.nama}>✎</button>
+      </div>
+    );
+  };
+
   const totalBiaya = terpilih.reduce((t, x) => t + (biayaPesanan(x) || 0), 0);
   const belumLengkap = hasilSemua.filter(x => !x.h.lengkap).length;
   const jmlPerlu = hasilSemua.filter(x => x.h.lengkap && (x.h.B || x.h.K)).length;
@@ -782,12 +835,12 @@ function Rencana({ meta, layar }) {
       outlet: pilih.length ? pilih.join(', ') : 'Semua outlet' };
     const rows = terpilih.map(x => { const { g, h } = x; const P = pesananOf(x); const pt = pesTxt(g, P) || '-';
       return h.lengkap ? {
-      nama: g.nama, rata: qtyTxt(h.rata, g), butuh: qtyTxt(h.butuh, g),
+      nama: namaKirim(g), rata: qtyTxt(h.rata, g), butuh: qtyTxt(h.butuh, g),
       stok: stok[g.nama] && angka(stok[g.nama].j) ? fmt(angka(stok[g.nama].j)) + ' ' + stok[g.nama].u : '-',
       beli: pt, biaya: Math.round(biayaPesanan(x)),
-      ket: [diubah(g.nama) ? 'saran: ' + (beliTxt(h, g) === '–' ? 'cukup' : beliTxt(h, g)) : '', g.diatur ? '' : 'tanpa konversi (satuan laporan)'].filter(Boolean).join('; ')
+      ket: [namaKirim(g) !== g.nama ? 'aplikasi: ' + g.nama : '', diubah(g.nama) ? 'saran: ' + (beliTxt(h, g) === '–' ? 'cukup' : beliTxt(h, g)) : '', g.diatur ? '' : 'tanpa konversi (satuan laporan)'].filter(Boolean).join('; ')
     } : diubah(g.nama) ? {
-      nama: g.nama, rata: '-', butuh: '-', stok: '-', beli: pt, biaya: 0, ket: 'isi kemasan belum lengkap di master'
+      nama: namaKirim(g), rata: '-', butuh: '-', stok: '-', beli: pt, biaya: 0, ket: 'isi kemasan belum lengkap di master'
     } : {
       nama: g.nama, rata: h.perSumber.map(s => s.nama + ' ' + fmt(s.rata) + ' ' + s.satuan).join('; '),
       butuh: h.perSumber.map(s => s.nama + ' ' + fmt(s.butuh) + ' ' + s.satuan).join('; '),
@@ -798,7 +851,7 @@ function Rencana({ meta, layar }) {
 
   /* ---------- daftar belanja untuk Salin & Cetak ---------- */
   const tglHariIni = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  const daftarBelanja = () => terpilih.map(x => ({ ...x, P: pesananOf(x) })).filter(x => x.P.B > 0 || x.P.K > 0)
+  const daftarBelanja = () => terpilih.map(x => ({ ...x, P: pesananOf(x), namaKirim: namaKirim(x.g) })).filter(x => x.P.B > 0 || x.P.K > 0)
     .map(x => ({ ...x, jumlah: pesTxt(x.g, x.P) }));
   const jmlBelumLengkap = () => terpilih.filter(x => !x.h.lengkap && !diubah(x.g.nama)).length;
   const jmlCukup = () => terpilih.length - daftarBelanja().length;
@@ -806,7 +859,7 @@ function Rencana({ meta, layar }) {
   const salin = async () => {
     const list = daftarBelanja();
     if (!list.length) { setErr(terpilih.length ? 'Semua barang yang dipilih jumlah pesanannya 0.' : 'Belum ada barang yang dipilih.'); return; }
-    const baris = list.map((x, i) => (i + 1) + '. ' + x.g.nama + ' : ' + x.jumlah);
+    const baris = list.map((x, i) => (i + 1) + '. ' + x.namaKirim + ' : ' + x.jumlah);
     const teks = ['*DAFTAR PESANAN BAHAN BAKU*', tglHariIni(), '', ...baris].join('\n');
     let ok = false;
     try { await navigator.clipboard.writeText(teks); ok = true; } catch (e) {
@@ -833,7 +886,7 @@ function Rencana({ meta, layar }) {
     if (!list.length) { setErr(terpilih.length ? 'Semua barang yang dipilih jumlah pesanannya 0.' : 'Belum ada barang yang dipilih.'); return; }
     setErr(''); setOk(''); setLink('');
     const tanggal = tglHariIni();
-    const blob = await buatGambarOrder(list.map(x => ({ barang: x.g.nama, jumlah: x.jumlah })), tanggal);
+    const blob = await buatGambarOrder(list.map(x => ({ barang: x.namaKirim, jumlah: x.jumlah })), tanggal);
     if (!blob) { setErr('Gambar gagal dibuat di browser ini.'); return; }
     const namaFile = 'Daftar-Pesanan-' + new Date().toLocaleDateString('id-ID').replace(/\//g, '-') + '.png';
     const file = new File([blob], namaFile, { type: 'image/png' });
@@ -959,12 +1012,12 @@ function Rencana({ meta, layar }) {
                   <div key={g.nama} className={'item' + (isPilih(g.nama) ? ' pilih' : ' redup')}>
                     <div className="item-h">
                       <input type="checkbox" checked={isPilih(g.nama)} onChange={e => pilihBarang(g.nama, e.target.checked)} aria-label={'Pilih ' + g.nama} style={{marginTop:2}} />
-                      <div className="nama">{g.nama}
-                        {(!g.diatur || !h.lengkap) && <small>{!g.diatur ? 'tanpa konversi' : 'isi kemasan belum lengkap'}</small>}
+                      <div className="nama">{pilihanNama(g)}
+                        <small>Di aplikasi: {g.nama}{!g.diatur ? ' · tanpa konversi' : !h.lengkap ? ' · isi kemasan belum lengkap' : ''}</small>
                       </div>
-                      <div style={{textAlign:'right'}}><div className="muted" style={{fontSize:11,marginBottom:2}}>Saran</div><LabelBeli h={h} g={g} /></div>
                     </div>
                     <div className="kv">
+                      <span>Saran jumlah pesanan</span><span><LabelBeli h={h} g={g} /></span>
                       {h.lengkap ? <>
                         <span>Rata-rata / bulan</span><span>{qtyPendek(h.rata, g)}</span>
                         <span>Kebutuhan {bulan} bulan</span><span>{qtyPendek(h.butuh, g)}</span>
@@ -989,9 +1042,9 @@ function Rencana({ meta, layar }) {
                 <table className="tbl-rencana">
                   <thead><tr>
                     <th className="sticky"><span className="row" style={{gap:10,flexWrap:'nowrap'}}>
-                      <input type="checkbox" title="Pilih semua yang tampil" checked={semuaTampilDipilih} onChange={e => pilihBanyak(hasil, e.target.checked)} />Barang belanja</span></th>
+                      <input type="checkbox" title="Pilih semua yang tampil" checked={semuaTampilDipilih} onChange={e => pilihBanyak(hasil, e.target.checked)} />Nama pesanan</span></th>
                     <th className="n">Kebutuhan {bulan} bln</th>
-                    <th style={{minWidth:170}}>Stok gudang</th>
+                    <th style={{minWidth:150}}>Stok gudang</th>
                     <th style={{whiteSpace:'normal',width:110}}>Saran jumlah pesanan</th>
                     <th>Jumlah pesanan</th>
                     <th className="n">Estimasi</th>
@@ -1002,9 +1055,13 @@ function Rencana({ meta, layar }) {
                         <tr className={isPilih(g.nama) ? '' : 'dim'}>
                           <td className="sticky"><span className="row" style={{gap:10,flexWrap:'nowrap'}}>
                             <input type="checkbox" checked={isPilih(g.nama)} onChange={e => pilihBarang(g.nama, e.target.checked)} aria-label={'Pilih ' + g.nama} />
-                            <button className="linkbtn" style={{color:'var(--ink)',fontSize:13.5,fontWeight:600}} onClick={() => setBuka(b => ({ ...b, [g.nama]: !b[g.nama] }))}>
-                              {buka[g.nama] ? '▾' : '▸'} {g.nama}</button>
-                          </span>{!g.diatur && <span className="tag abu">tanpa konversi</span>}</td>
+                            <div style={{minWidth:0,flex:1}}>
+                              {pilihanNama(g)}
+                              <button className="linkbtn app-nama" onClick={() => setBuka(b => ({ ...b, [g.nama]: !b[g.nama] }))}>
+                                {buka[g.nama] ? '▾' : '▸'} {namaKirim(g) !== g.nama || opsiNama(g).length > 1 ? g.nama : 'rincian'}</button>
+                              {!g.diatur && <span className="tag abu" style={{marginLeft:6}}>tanpa konversi</span>}
+                            </div>
+                          </span></td>
                           {h.lengkap
                             ? <td className="n">{qtyPendek(h.butuh, g)}<div className="muted" style={{fontSize:11.5}}>{qtyPendek(h.rata, g)} / bulan</div></td>
                             : <td className="n muted">{h.perSumber.map(s => fmt(s.butuh) + ' ' + s.satuan).join(' + ')}</td>}
@@ -1052,7 +1109,7 @@ function Rencana({ meta, layar }) {
                         {isi.map((x, i) => (
                           <tr key={x.g.nama}>
                             <td className="no">{k * perKol + i + 1}</td>
-                            <td>{x.g.nama}</td>
+                            <td>{x.namaKirim}</td>
                             <td className="jml"><b>{x.jumlah}</b></td>
                           </tr>
                         ))}
@@ -1063,6 +1120,32 @@ function Rencana({ meta, layar }) {
               </section>
             );
           })()}
+
+          {edNama && (
+            <div className="overlay" role="dialog" aria-modal="true" aria-label="Ubah nama pesanan" onKeyDown={e => e.key === 'Escape' && setEdNama(null)}>
+              <div className="dialog">
+                <h3 style={{margin:'0 0 2px'}}>Nama pesanan</h3>
+                <p className="muted" style={{margin:'0 0 12px',fontSize:13}}>Barang di aplikasi: <b style={{color:'var(--ink)'}}>{edNama.nama}</b>.
+                  Isi nama/merk yang dipakai saat order ke supplier. Nama paling atas jadi pilihan utama.</p>
+                {edNama.opsi.map((v, i) => (
+                  <div key={i} className="opsi-row">
+                    <span className="muted" style={{width:18,textAlign:'right'}}>{i + 1}</span>
+                    <input value={v} autoFocus={i === edNama.opsi.length - 1 && !v} placeholder="Nama barang di pesanan"
+                      onChange={e => setEdNama(d => ({ ...d, opsi: d.opsi.map((o, j) => j === i ? e.target.value : o) }))} />
+                    <button className="btn btn-sec kecil" disabled={i === 0} title="Jadikan utama" aria-label="Jadikan utama"
+                      onClick={() => setEdNama(d => { const o = [...d.opsi]; const [it] = o.splice(i, 1); o.unshift(it); return { ...d, opsi: o }; })}>↑</button>
+                    <button className="btn btn-del kecil" disabled={edNama.opsi.length === 1} title="Hapus" aria-label="Hapus"
+                      onClick={() => setEdNama(d => ({ ...d, opsi: d.opsi.filter((_, j) => j !== i) }))}>✕</button>
+                  </div>
+                ))}
+                <button className="chip" style={{marginTop:6}} onClick={() => setEdNama(d => ({ ...d, opsi: [...d.opsi, ''] }))}>+ Tambah merk lain</button>
+                <div className="row" style={{justifyContent:'flex-end',marginTop:16}}>
+                  <button className="btn btn-sec" onClick={() => setEdNama(null)} disabled={loading}>Batal</button>
+                  <button className="btn btn-pri" onClick={simpanNama} disabled={loading}>{loading ? 'Menyimpan…' : 'Simpan nama'}</button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {layar === 'hp' && (
             <div className="sumbar">
