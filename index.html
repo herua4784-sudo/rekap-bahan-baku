@@ -194,6 +194,30 @@
   .sumbar .btn.btn-sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
   @media (min-width:641px){.sumbar{display:none}}
 
+  .cetak{display:none}
+  @media print{
+    @page{size:A4;margin:14mm 12mm}
+    body{background:#fff;font-size:11pt}
+    .side,.topbar,.bottomnav,.sumbar,main > *:not(.cetak){display:none!important}
+    .shell{display:block}
+    main{padding:0!important;max-width:none}
+    .cetak{display:block!important;color:#000}
+    .cetak-h{display:flex;gap:12px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+    .cetak-h img{width:46px;height:46px}
+    .cetak-h h1{font-size:16pt;margin:0}
+    .cetak-h p{margin:1px 0;font-size:9.5pt;color:#333}
+    .cetak table{width:100%;border-collapse:collapse;font-size:10pt}
+    .cetak th,.cetak td{border:1px solid #999;padding:5px 6px;background:#fff!important;position:static!important;white-space:normal;color:#000}
+    .cetak thead th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}
+    .cetak tfoot td{font-weight:700}
+    .cetak tr{break-inside:avoid}
+    .cetak .kotak{display:inline-block;width:12px;height:12px;border:1.2px solid #000}
+    .cetak-cat{font-size:9pt;color:#444;margin:8px 0 0}
+    .ttd{display:flex;gap:40px;margin-top:28px;font-size:10pt;break-inside:avoid}
+    .ttd div{flex:1}
+    .ttd span{display:block;border-bottom:1px solid #000;height:52px}
+  }
+
   .login{max-width:440px;margin:6vh auto}
   .login .brand{color:var(--hitam);margin-bottom:14px;font-size:18px}
   .login .brand small{color:var(--muted)}
@@ -592,6 +616,37 @@ function Rencana({ meta, layar }) {
     call('exportRencana', info, rows).then(setLink).catch(e => setErr(e.message)).finally(() => setLoading(false));
   };
 
+  /* ---------- daftar belanja untuk Salin & Cetak ---------- */
+  const tglHariIni = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const daftarBelanja = () => terpilih.filter(x => !x.h.lengkap || x.h.B || x.h.K);
+  const jmlCukup = () => terpilih.length - daftarBelanja().length;
+
+  const salin = async () => {
+    const list = daftarBelanja();
+    if (!list.length) { setErr(terpilih.length ? 'Barang yang dipilih stoknya sudah cukup, tidak ada yang perlu dibeli.' : 'Belum ada barang yang dipilih.'); return; }
+    const baris = list.map(({ g, h }, i) => (i + 1) + '. ' + g.nama + ' : ' + (h.lengkap ? beliTxt(h, g) : 'jumlah belum dihitung (lengkapi master)'));
+    const teks = ['*RENCANA BELANJA BAHAN BAKU*', 'Tanggal: ' + tglHariIni(),
+      'Persediaan ' + bulan + ' bulan (dasar pemakaian ' + lbl(data.dari) + (data.dari !== data.sampai ? ' – ' + lbl(data.sampai) : '') + ')',
+      '', ...baris, '', 'Jumlah: ' + list.length + ' barang'].join('\n');
+    let ok = false;
+    try { await navigator.clipboard.writeText(teks); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea'); ta.value = teks; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e2) {}
+    }
+    setErr(''); setLink('');
+    if (ok) setOk(list.length + ' barang disalin. Tempel di WhatsApp atau catatan.' + (jmlCukup() ? ' (' + jmlCukup() + ' barang dipilih dilewati karena stoknya cukup.)' : ''));
+    else setErr('Browser menolak menyalin otomatis. Gunakan tombol Cetak, atau coba lagi di Chrome.');
+  };
+
+  const cetak = () => {
+    if (!daftarBelanja().length) { setErr(terpilih.length ? 'Barang yang dipilih stoknya sudah cukup, tidak ada yang perlu dicetak.' : 'Belum ada barang yang dipilih.'); return; }
+    setErr('');
+    window.print();
+  };
+
   const inputStok = g => {
     const ops = satuanOpsi(g);
     const st = stok[g.nama] || { j: 0, u: ops[0].nama };
@@ -651,10 +706,17 @@ function Rencana({ meta, layar }) {
                 <button className={tampil==='perlu'?'on':''} onClick={() => setTampil('perlu')}>Perlu dibeli</button>
                 <button className={tampil==='dipilih'?'on':''} onClick={() => setTampil('dipilih')}>Dipilih</button>
               </div>
-              {layar !== 'hp' && (
+              {layar !== 'hp' ? (
                 <div className="row">
+                  <button className="btn btn-sec" onClick={salin}>Salin daftar</button>
+                  <button className="btn btn-sec" onClick={cetak}>Cetak</button>
                   <button className="btn btn-sec" onClick={simpan} disabled={loading || !ubahStok}>Simpan stok gudang</button>
                   <button className="btn btn-pri" onClick={ekspor} disabled={loading}>Simpan rencana ke sheet</button>
+                </div>
+              ) : (
+                <div className="row" style={{width:'100%'}}>
+                  <button className="btn btn-sec grow" onClick={salin}>Salin daftar</button>
+                  <button className="btn btn-sec grow" onClick={cetak}>Cetak</button>
                 </div>
               )}
             </div>
@@ -744,6 +806,35 @@ function Rencana({ meta, layar }) {
               Hanya barang yang dicentang yang dijumlahkan dan disimpan ke sheet. Isi kemasan diatur di sheet MASTER_BARANG dan KONVERSI.
             </p>
           </div>
+
+          <section className="cetak" aria-hidden="true">
+            <div className="cetak-h">
+              <img src="logo.png" alt="" />
+              <div><h1>Rencana Belanja Bahan Baku</h1>
+                <p>Gudang Minum.Es · Dicetak {tglHariIni()}</p>
+                <p>Persediaan {bulan} bulan{+cad ? ` + cadangan ${cad}%` : ''} · dasar pemakaian {lbl(data.dari)}{data.dari !== data.sampai ? ' – ' + lbl(data.sampai) : ''} ({data.jmlBulan} bulan) · {pilih.length ? pilih.join(', ') : 'semua outlet'}</p>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>No</th><th>Barang</th><th className="n">Kebutuhan {bulan} bln</th><th>Stok gudang</th><th>Beli</th><th className="n">Estimasi</th><th>Cek</th></tr></thead>
+              <tbody>
+                {daftarBelanja().map(({ g, h }, i) => (
+                  <tr key={g.nama}>
+                    <td>{i + 1}</td>
+                    <td>{g.nama}</td>
+                    <td className="n">{h.lengkap ? qtyPendek(h.butuh, g) : h.perSumber.map(s => fmt(s.butuh) + ' ' + s.satuan).join(' + ')}</td>
+                    <td>{stok[g.nama] && angka(stok[g.nama].j) ? fmt(angka(stok[g.nama].j)) + ' ' + stok[g.nama].u : '–'}</td>
+                    <td><b>{h.lengkap ? beliTxt(h, g) : 'lengkapi master'}</b></td>
+                    <td className="n">{h.lengkap ? rp(h.biaya) : '± ' + rp(h.biaya)}</td>
+                    <td><span className="kotak"></span></td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td></td><td colSpan={4}>Total estimasi ({daftarBelanja().length} barang)</td><td className="n">{rp(daftarBelanja().reduce((t, x) => t + (x.h.biaya || 0), 0))}</td><td></td></tr></tfoot>
+            </table>
+            <p className="cetak-cat">Estimasi biaya memakai harga rata-rata dari laporan pengeluaran outlet. Jumlah beli sudah dibulatkan ke satuan supplier.</p>
+            <div className="ttd"><div>Dibuat oleh<span></span></div><div>Diperiksa oleh<span></span></div></div>
+          </section>
 
           {layar === 'hp' && (
             <div className="sumbar">
