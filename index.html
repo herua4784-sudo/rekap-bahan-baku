@@ -142,6 +142,9 @@
   .sticky{position:sticky;left:0;z-index:1;border-right:1px solid var(--line-2)}
   thead th.sticky{z-index:3}
   tbody tr:hover td{background:#fafbfc}
+  tr.diubah td{background:#f3f9ef}
+  td input{min-height:34px;padding:6px 8px}
+  input.n{text-align:right}
   .n{text-align:right;font-variant-numeric:tabular-nums}
   .tot{font-weight:800}
   td.tot{background:#fff7ea}
@@ -340,10 +343,13 @@ function Rekap({ meta, layar }) {
   const [mode, setMode] = useState('outlet');   // outlet | bulan
   const [urut, setUrut] = useState('nama');     // nama | besar
   const [cari, setCari] = useState('');
+  const [ok, setOk] = useState('');
+  const [edit, setEdit] = useState(false);
+  const [draft, setDraft] = useState({});   // { namaLama: { nama, satuan, qO: {outlet: qty} } }
 
   const proses = () => {
     if (dari > sampai) { setErr('Bulan awal tidak boleh setelah bulan akhir.'); return; }
-    setErr(''); setLink(''); setLoading(true);
+    setErr(''); setLink(''); setLoading(true); setEdit(false); setDraft({});
     call('getRekap', dari, sampai, pilih).then(setData).catch(e => setErr(e.message)).finally(() => setLoading(false));
   };
   useEffect(proses, []);
@@ -361,6 +367,38 @@ function Rekap({ meta, layar }) {
     return list;
   }, [data, cari, urut]);
 
+  /* ---------- edit data (satu bulan) ---------- */
+  const bisaEdit = data && data.dari === data.sampai;
+  const mulaiEdit = () => {
+    if (!bisaEdit) { setErr('Untuk mengedit, pilih satu bulan saja (Dari bulan = Sampai bulan), lalu klik Tampilkan.'); return; }
+    setErr(''); setOk(''); setMode('outlet'); setDraft({}); setEdit(true);
+  };
+  const dr = b => draft[b.nama] || { nama: b.nama, satuan: b.satuan, qO: { ...b.qO } };
+  const setD = (b, patch) => setDraft(d => ({ ...d, [b.nama]: { ...dr(b), ...patch } }));
+  const setQ = (b, o, v) => setD(b, { qO: { ...dr(b).qO, [o]: v } });
+  const perubahan = () => data ? data.bahan.filter(b => draft[b.nama]).map(b => {
+    const d = draft[b.nama];
+    const qty = {};
+    data.outlets.forEach(o => { if (angka(d.qO[o]) !== (b.qO[o] || 0)) qty[o] = angka(d.qO[o]); });
+    const namaUbah = (d.nama || '').trim() !== b.nama, satUbah = (d.satuan || '').trim() !== (b.satuan || '');
+    return (namaUbah || satUbah || Object.keys(qty).length)
+      ? { namaLama: b.nama, nama: (d.nama || '').trim(), satuan: (d.satuan || '').trim(), qty, outlets: data.outlets } : null;
+  }).filter(Boolean) : [];
+  const jmlUbah = perubahan().length;
+  const batalEdit = () => { setEdit(false); setDraft({}); };
+  const simpanEdit = () => {
+    const list = perubahan();
+    if (!list.length) { batalEdit(); return; }
+    if (list.some(x => !x.nama)) { setErr('Nama barang tidak boleh kosong.'); return; }
+    setErr(''); setLoading(true);
+    call('simpanEditRekap', data.dari, list).then(r => {
+      setOk(`Tersimpan: ${list.length} barang diperbarui` + (r.hapus ? `, ${r.hapus} baris dihapus (jumlah 0)` : '') + (r.tambah ? `, ${r.tambah} baris baru` : '') + '.');
+      setEdit(false); setDraft({});
+      return call('getRekap', dari, sampai, pilih).then(setData);
+    }).catch(e => setErr(e.message)).finally(() => setLoading(false));
+  };
+  const qtyBaris = b => edit ? data.outlets.reduce((t, o) => t + angka(dr(b).qO[o]), 0) : b.qty;
+
   const kolom = data ? (mode === 'outlet' ? data.outlets : data.bulan) : [];
   const judulKol = k => mode === 'outlet' ? k : lbl(k);
   const sel = (b, k) => mode === 'outlet' ? b.qO[k] : b.qB[k];
@@ -373,10 +411,10 @@ function Rekap({ meta, layar }) {
         <FilterPeriode {...{ meta, dari, setDari, sampai, setSampai, pilih, setPilih }}>
           <div className="aksi">
             <button className="btn btn-pri" onClick={proses} disabled={loading}>{loading ? 'Memproses…' : 'Tampilkan'}</button>
-            <button className="btn btn-sec" onClick={ekspor} disabled={loading || !data}>Simpan ke sheet</button>
+            <button className="btn btn-sec" onClick={ekspor} disabled={loading || !data || edit}>Simpan ke sheet</button>
           </div>
         </FilterPeriode>
-        <Alert err={err} />
+        <Alert err={err} ok={ok} />
         <LinkSheet url={link} teks="Sheet LAPORAN sudah diperbarui." />
       </div>
 
@@ -394,21 +432,40 @@ function Rekap({ meta, layar }) {
           <div className="card">
             <div className="toolbar">
               <div className="row">
-                <div className="seg">
+                {!edit && <div className="seg">
                   <button className={mode==='outlet'?'on':''} onClick={() => setMode('outlet')}>Per outlet</button>
                   <button className={mode==='bulan'?'on':''} onClick={() => setMode('bulan')}>Per bulan</button>
-                </div>
+                </div>}
                 <select value={urut} onChange={e => setUrut(e.target.value)} style={{width:'auto'}}>
                   <option value="nama">Urut nama</option>
                   <option value="besar">Biaya terbesar</option>
                 </select>
+                {!edit
+                  ? <button className="btn btn-sec" onClick={mulaiEdit}>Edit data</button>
+                  : <>
+                      <button className="btn btn-pri" onClick={simpanEdit} disabled={loading}>{loading ? 'Menyimpan…' : `Simpan perubahan${jmlUbah ? ' (' + jmlUbah + ')' : ''}`}</button>
+                      <button className="btn btn-sec" onClick={batalEdit} disabled={loading}>Batal</button>
+                    </>}
               </div>
               <input className="cari" placeholder="Cari bahan…" value={cari} onChange={e => setCari(e.target.value)} />
             </div>
+            {edit && <div className="alert" style={{background:'var(--oranye-soft)',color:'var(--warn)',marginTop:0,marginBottom:10}}>
+              Mode edit {lbl(data.dari)}: ubah nama barang, jumlah per outlet, atau satuan, lalu klik Simpan perubahan.
+              Jumlah 0 menghapus baris outlet itu. Nilai (Rp) ikut disesuaikan dengan harga per satuan.</div>}
 
             {!bahan.length ? <div className="msg">Tidak ada bahan untuk pilihan ini.</div> : layar === 'hp' ? (
               <div className="list">
-                {bahan.map(b => (
+                {bahan.map(b => edit ? (
+                  <div key={b.nama} className={'item' + (draft[b.nama] ? ' pilih' : '')}>
+                    <label className="l">Nama barang</label>
+                    <input value={dr(b).nama} onChange={e => setD(b, { nama: e.target.value })} />
+                    <div className="mini" style={{gridTemplateColumns:'repeat(auto-fill,minmax(130px,1fr))'}}>
+                      {data.outlets.map(o => <div key={o}><span className="muted">{o}</span>
+                        <input type="number" inputMode="decimal" min="0" step="any" value={dr(b).qO[o] ?? ''} placeholder="0" onChange={e => setQ(b, o, e.target.value)} style={{marginTop:4}} /></div>)}
+                      <div><span className="muted">Satuan</span><input value={dr(b).satuan} onChange={e => setD(b, { satuan: e.target.value })} style={{marginTop:4}} /></div>
+                    </div>
+                  </div>
+                ) : (
                   <div key={b.nama} className="item">
                     <div className="item-h">
                       <div className="nama">{b.nama}<small>{rp(b.nilai)}</small></div>
@@ -430,7 +487,17 @@ function Rekap({ meta, layar }) {
                     {layar === 'pc' && <th style={{minWidth:90}}>Porsi biaya</th>}
                   </tr></thead>
                   <tbody>
-                    {bahan.map(b => (
+                    {bahan.map(b => edit ? (
+                      <tr key={b.nama} className={draft[b.nama] ? 'diubah' : ''}>
+                        <td className="sticky"><input value={dr(b).nama} onChange={e => setD(b, { nama: e.target.value })} style={{minWidth:200}} aria-label="Nama barang" /></td>
+                        {data.outlets.map(o => <td key={o} className="n"><input type="number" inputMode="decimal" min="0" step="any" className="n"
+                          value={dr(b).qO[o] ?? ''} placeholder="0" onChange={e => setQ(b, o, e.target.value)} style={{width:96}} aria-label={b.nama + ' ' + o} /></td>)}
+                        <td><input value={dr(b).satuan} onChange={e => setD(b, { satuan: e.target.value })} style={{width:100}} aria-label="Satuan" /></td>
+                        <td className="n tot">{fmt(qtyBaris(b))}</td>
+                        <td className="n muted">{rp(b.nilai)}</td>
+                        {layar === 'pc' && <td></td>}
+                      </tr>
+                    ) : (
                       <tr key={b.nama}>
                         <td className="sticky">{b.nama}</td>
                         {kolom.map(k => <td key={k} className="n">{sel(b,k) ? fmt(sel(b,k)) : <span className="muted">–</span>}</td>)}
