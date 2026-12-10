@@ -581,6 +581,69 @@ const beliTxt = (h, g) => {
 const sumberTxt = g => g.sumber.map(s =>
   s.nama + ': ' + fmt(s.qty) + ' ' + s.satuan + (s.isi && s.isi !== 1 ? ' × ' + fmt(s.isi) + ' ' + g.dasar : '')).join(' · ');
 
+/* ---------- gambar daftar order (PNG) ---------- */
+async function buatGambarOrder(rows, tanggal) {
+  const W = 1080, P = 56, colNo = 84, colJml = 330;
+  const colBrg = W - P * 2 - colNo - colJml;
+  const font = (w, px) => `${w} ${px}px "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  try { await document.fonts.ready; } catch (e) {}
+  const ukur = document.createElement('canvas').getContext('2d');
+  ukur.font = font(500, 30);
+  const bungkus = teks => {           // pecah nama panjang jadi beberapa baris
+    const kata = teks.split(' '); const baris = []; let cur = '';
+    kata.forEach(k => { const t = cur ? cur + ' ' + k : k; if (ukur.measureText(t).width > colBrg - 28 && cur) { baris.push(cur); cur = k; } else cur = t; });
+    if (cur) baris.push(cur); return baris;
+  };
+  const data = rows.map(r => ({ ...r, baris: bungkus(r.barang) }));
+  const tinggiBaris = r => Math.max(68, 26 + r.baris.length * 38);
+  const headerH = 190, theadH = 58, footH = 90;
+  const H = headerH + theadH + data.reduce((t, r) => t + tinggiBaris(r), 0) + footH;
+
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+
+  // kepala: logo + judul + tanggal
+  try {
+    const img = new Image(); img.src = 'logo.png'; await img.decode();
+    x.drawImage(img, P, 48, 96, 96);
+  } catch (e) {}
+  x.fillStyle = '#1c1c1c'; x.font = font(800, 44); x.textBaseline = 'alphabetic';
+  x.fillText('Daftar Order Bahan Baku', P + 120, 96);
+  x.fillStyle = '#5f6660'; x.font = font(500, 28);
+  x.fillText('Minum.Es  ·  ' + tanggal, P + 120, 138);
+  x.fillStyle = '#1c1c1c'; x.fillRect(P, headerH - 18, W - P * 2, 4);
+
+  // kepala tabel
+  let y = headerH;
+  x.fillStyle = '#1c1c1c'; x.fillRect(P, y, W - P * 2, theadH);
+  x.fillStyle = '#ffffff'; x.font = font(700, 26); x.textBaseline = 'middle';
+  x.textAlign = 'center'; x.fillText('No', P + colNo / 2, y + theadH / 2);
+  x.textAlign = 'left'; x.fillText('Barang', P + colNo + 14, y + theadH / 2);
+  x.fillText('Jumlah order', P + colNo + colBrg + 14, y + theadH / 2);
+  y += theadH;
+
+  // baris
+  data.forEach((r, i) => {
+    const h = tinggiBaris(r);
+    x.fillStyle = i % 2 ? '#f4f5f2' : '#ffffff'; x.fillRect(P, y, W - P * 2, h);
+    x.fillStyle = '#5f6660'; x.font = font(600, 28); x.textAlign = 'center';
+    x.fillText(String(i + 1), P + colNo / 2, y + h / 2);
+    x.fillStyle = '#1c1c1c'; x.font = font(500, 30); x.textAlign = 'left';
+    const y0 = y + h / 2 - (r.baris.length - 1) * 19;
+    r.baris.forEach((b, j) => x.fillText(b, P + colNo + 14, y0 + j * 38));
+    x.font = font(800, 31); x.fillText(r.jumlah, P + colNo + colBrg + 14, y + h / 2);
+    x.fillStyle = '#dfe2dc'; x.fillRect(P, y + h - 1, W - P * 2, 1);
+    y += h;
+  });
+  // garis tepi tabel
+  x.strokeStyle = '#c5cabf'; x.lineWidth = 2; x.strokeRect(P, headerH, W - P * 2, y - headerH);
+  x.fillStyle = '#5f6660'; x.font = font(500, 26); x.textAlign = 'left';
+  x.fillText('Jumlah: ' + data.length + ' barang', P, y + 48);
+
+  return await new Promise(res => c.toBlob(res, 'image/png'));
+}
+
 const LabelBeli = ({ h, g }) => !h.lengkap ? <span className="beli tanya">Lengkapi master</span>
   : (!h.B && !h.K) ? <span className="beli nol">Cukup</span> : <span className="beli">{beliTxt(h, g)}</span>;
 
@@ -714,6 +777,29 @@ function Rencana({ meta, layar }) {
     window.print();
   };
 
+  const bagikan = async () => {
+    const list = daftarBelanja();
+    if (!list.length) { setErr(terpilih.length ? 'Tidak ada barang dipilih yang perlu diorder.' : 'Belum ada barang yang dipilih.'); return; }
+    setErr(''); setOk(''); setLink('');
+    const tanggal = tglHariIni();
+    const blob = await buatGambarOrder(list.map(({ g, h }) => ({ barang: g.nama, jumlah: beliTxt(h, g) })), tanggal);
+    if (!blob) { setErr('Gambar gagal dibuat di browser ini.'); return; }
+    const namaFile = 'Daftar-Order-' + new Date().toLocaleDateString('id-ID').replace(/\//g, '-') + '.png';
+    const file = new File([blob], namaFile, { type: 'image/png' });
+    // HP: menu Bagikan (WhatsApp, dll.)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Daftar Order Bahan Baku', text: 'Daftar order bahan baku ' + tanggal }); setOk('Gambar daftar order siap dibagikan.'); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    // Komputer: unduh + salin ke clipboard
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = namaFile; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    let tersalin = false;
+    try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); tersalin = true; } } catch (e) {}
+    setOk('Gambar ' + namaFile + ' sudah diunduh' + (tersalin ? ' dan disalin. Buka chat supplier di WhatsApp Web lalu tekan Ctrl+V.' : '. Lampirkan file itu di WhatsApp.'));
+  };
+
   const inputStok = g => {
     const ops = satuanOpsi(g);
     const st = stok[g.nama] || { j: 0, u: ops[0].nama };
@@ -776,12 +862,14 @@ function Rencana({ meta, layar }) {
               {layar !== 'hp' ? (
                 <div className="row">
                   <button className="btn btn-sec" onClick={salin}>Salin daftar</button>
+                  <button className="btn btn-sec" onClick={bagikan}>Bagikan gambar</button>
                   <button className="btn btn-sec" onClick={cetak}>Cetak</button>
                   <button className="btn btn-sec" onClick={simpan} disabled={loading || !ubahStok}>Simpan stok gudang</button>
                   <button className="btn btn-pri" onClick={ekspor} disabled={loading}>Simpan rencana ke sheet</button>
                 </div>
               ) : (
                 <div className="row" style={{width:'100%'}}>
+                  <button className="btn btn-pri" style={{flex:'1 1 100%'}} onClick={bagikan}>Bagikan gambar</button>
                   <button className="btn btn-sec grow" onClick={salin}>Salin daftar</button>
                   <button className="btn btn-sec grow" onClick={cetak}>Cetak</button>
                 </div>
