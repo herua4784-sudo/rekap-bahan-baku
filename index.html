@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rekap & Rencana Belanja Bahan Baku</title>
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#1c1c1c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,29 +17,34 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 <style>
   :root{
-    --navy:#1f3a5f; --navy-2:#2b4c76; --navy-ink:#c9d6e6;
-    --amber:#e8a33d; --amber-soft:#fdf1dc; --amber-ink:#6b4100;
-    --paper:#f2f4f6; --card:#fff; --ink:#17202b; --muted:#647182; --line:#dde2e8; --line-2:#eef1f4;
-    --ok:#1f7a4d; --ok-soft:#e5f4ec; --warn:#9a5a00; --err:#b42318; --err-soft:#fdecea;
+    /* Warna dari logo Minum.Es.
+       60% netral (latar & kartu) · 30% hitam (struktur: menu, judul, ringkasan) · 10% oranye (label BELI, perhatian)
+       Hijau = aksi & status berhasil. Merah = hanya untuk galat dan tombol hapus. */
+    --hitam:#1c1c1c; --hitam-2:#2d2d2d; --hitam-ink:#b8b8b8;
+    --hijau:#2e7016; --hijau-2:#3a8618; --hijau-soft:#e8f3e2;
+    --oranye:#fb8e00; --oranye-soft:#fff1dc;
+    --merah-logo:#ff1c1c;
+    --paper:#f4f5f2; --card:#fff; --ink:#1c1c1c; --muted:#5f6660; --line:#dfe2dc; --line-2:#eef0eb;
+    --ok:#246112; --ok-soft:#e8f3e2; --warn:#8a4b00; --err:#c4161c; --err-soft:#fdecec;
     --r:10px; --side:228px;
     --safe-b:env(safe-area-inset-bottom,0px);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.45}
-  a{color:var(--navy-2)}
-  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  a{color:var(--hijau)}
+  :focus-visible{outline:2px solid var(--hijau-2);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
   /* ---------- kerangka ---------- */
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
   .brand img{width:34px;height:34px;border-radius:8px;background:#fff;padding:2px;flex:none}
-  .brand small{display:block;font-weight:500;font-size:11.5px;color:var(--navy-ink);letter-spacing:0}
-  .topbar{background:var(--navy);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand small{display:block;font-weight:500;font-size:11.5px;color:var(--hitam-ink);letter-spacing:0}
+  .topbar{background:var(--hitam);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .nav{display:flex}
-  .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--navy-ink);font-weight:600;font-size:14px;border-radius:9px}
+  .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--hitam-ink);font-weight:600;font-size:14px;border-radius:9px}
   .nav button svg{width:20px;height:20px;flex:none}
-  .nav button.on{color:#fff;background:rgba(255,255,255,.13)}
+  .nav button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 3px 0 0 var(--hijau-2)}
   .nav button:hover{color:#fff}
   main{padding:18px;max-width:1320px;margin:0 auto;min-width:0}
   .shell > div{min-width:0}
@@ -48,7 +53,7 @@
   @media (min-width:1024px){
     .shell{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
     .topbar{display:none}
-    .side{background:var(--navy);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px;gap:22px}
+    .side{background:var(--hitam);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px;gap:22px}
     .nav{flex-direction:column;gap:4px;flex:1}
     .nav button{padding:10px 12px}
     .nav .atur{margin-top:auto}
@@ -60,7 +65,7 @@
     .topbar{flex-wrap:wrap;padding:10px 16px 0}
     .topbar .nav{width:100%;gap:2px;overflow-x:auto;scrollbar-width:none}
     .topbar .nav button{padding:10px 14px;border-radius:9px 9px 0 0;white-space:nowrap}
-    .topbar .nav button.on{background:var(--paper);color:var(--navy)}
+    .topbar .nav button.on{background:var(--paper);color:var(--hitam);box-shadow:inset 0 3px 0 var(--hijau-2)}
     .topbar .nav .atur{margin-left:auto}
   }
   /* hp: menu bawah */
@@ -72,8 +77,8 @@
     .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--safe-b));justify-content:space-around}
     .bottomnav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;min-width:58px;color:var(--muted);justify-content:center}
     .bottomnav button svg{width:22px;height:22px}
-    .bottomnav button.on{color:var(--navy);background:transparent}
-    .bottomnav button.on svg{color:var(--amber)}
+    .bottomnav button.on{color:var(--hitam);background:transparent;box-shadow:none}
+    .bottomnav button.on svg{color:var(--hijau)}
     main{padding:12px 12px calc(84px + var(--safe-b))}
     main.ada-bar{padding-bottom:calc(150px + var(--safe-b))}
     input,select{font-size:16px!important}
@@ -94,22 +99,23 @@
   .grow{flex:1}
   label.l{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
   select,input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink);min-height:40px}
-  input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--navy);margin:0;flex:none}
+  input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--hijau);margin:0;flex:none}
   .inline-num{display:flex;align-items:center;gap:6px}
   .inline-num input{width:80px}
   button{font:inherit}
   .btn{padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px;border:1px solid transparent;min-height:40px}
-  .btn-pri{background:var(--navy);color:#fff}
-  .btn-pri:hover{background:var(--navy-2)}
-  .btn-sec{background:#fff;color:var(--navy);border-color:#b9c6d6}
+  .btn-pri{background:var(--hijau);color:#fff}
+  .btn-pri:hover{background:#265e12}
+  .btn-sec{background:#fff;color:var(--ink);border-color:#c5cabf}
+  .btn-sec:hover{border-color:var(--hijau);color:var(--hijau)}
   .btn-del{background:#fff;color:var(--err);border-color:#f0c2bd;padding:6px 10px;font-size:13px;min-height:34px}
   .btn:disabled{opacity:.5;cursor:default}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
-  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip.on{background:var(--hijau);color:#fff;border-color:var(--hijau)}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
   .seg button{all:unset;cursor:pointer;padding:8px 13px;font-size:13px;font-weight:700;color:var(--muted)}
-  .seg button.on{background:var(--navy);color:#fff}
+  .seg button.on{background:var(--hitam);color:#fff}
   .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
   .toolbar .cari{max-width:260px}
   @media (max-width:640px){.toolbar .cari{max-width:none;flex:1 1 100%}}
@@ -121,8 +127,8 @@
   .ringkas .k{font-size:12.5px;color:var(--muted);font-weight:600}
   .ringkas .v{font-size:21px;font-weight:800;margin-top:2px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .ringkas .s{font-size:12px;color:var(--muted)}
-  .ringkas .utama{background:var(--navy);border-color:var(--navy);color:#fff}
-  .ringkas .utama .k,.ringkas .utama .s{color:var(--navy-ink)}
+  .ringkas .utama{background:var(--hitam);border-color:var(--hitam);color:#fff}
+  .ringkas .utama .k,.ringkas .utama .s{color:var(--hitam-ink)}
   @media (max-width:640px){.ringkas{grid-template-columns:1fr 1fr}.ringkas .utama{grid-column:1/-1}.ringkas .v{font-size:18px}}
 
   /* tabel */
@@ -138,30 +144,30 @@
   tbody tr:hover td{background:#fafbfc}
   .n{text-align:right;font-variant-numeric:tabular-nums}
   .tot{font-weight:800}
-  td.tot{background:#fffaf0}
+  td.tot{background:#fff7ea}
   tfoot td{position:sticky;bottom:0;background:#f6f8fa;font-weight:800;border-top:1px solid var(--line)}
   .muted{color:var(--muted)}
   .dim td{color:#98a2ae}
   .msg{padding:30px 16px;text-align:center;color:var(--muted)}
-  .bar{height:6px;background:var(--amber);border-radius:3px;min-width:2px}
+  .bar{height:6px;background:var(--oranye);border-radius:3px;min-width:2px}
   .alert{padding:10px 12px;border-radius:8px;margin-top:10px;font-size:13.5px}
   .alert.err{background:var(--err-soft);color:var(--err)}
   .alert.ok{background:var(--ok-soft);color:var(--ok)}
-  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--amber-soft);color:var(--warn);font-weight:700;vertical-align:middle}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--oranye-soft);color:var(--warn);font-weight:700;vertical-align:middle}
   .tag.abu{background:#eef1f4;color:var(--muted)}
 
   /* label BELI: seperti label barang di gudang */
-  .beli{display:inline-flex;align-items:center;gap:7px;background:var(--amber);color:#2a1a00;font-weight:800;padding:4px 10px 4px 8px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .beli{display:inline-flex;align-items:center;gap:7px;background:var(--oranye);color:var(--hitam);font-weight:800;padding:4px 10px 4px 8px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .beli::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
   .beli.nol{background:#eef1f4;color:var(--muted);font-weight:700}
   .beli.nol::before{display:none}
-  .beli.tanya{background:var(--amber-soft);color:var(--warn)}
+  .beli.tanya{background:var(--oranye-soft);color:var(--warn)}
 
   /* kartu daftar (hp) */
   .list{display:flex;flex-direction:column;gap:8px}
   @media (min-width:641px){.list.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}}
   .item{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
-  .item.pilih{border-color:#9fb3cc;box-shadow:inset 3px 0 0 var(--navy)}
+  .item.pilih{border-color:#a9c99a;box-shadow:inset 3px 0 0 var(--hijau)}
   .item.redup{opacity:.62}
   .item-h{display:flex;gap:10px;align-items:flex-start}
   .item-h .nama{font-weight:700;flex:1;min-width:0}
@@ -177,19 +183,19 @@
   .stok-in select{width:auto;flex:0 0 auto;min-width:92px;max-width:60%}
   .stok-in input{min-width:64px}
   .rinci{margin-top:8px;font-size:12.5px;color:var(--muted);background:var(--paper);border-radius:7px;padding:8px}
-  .linkbtn{all:unset;cursor:pointer;color:var(--navy-2);font-size:12.5px;font-weight:600}
+  .linkbtn{all:unset;cursor:pointer;color:var(--hijau);font-size:12.5px;font-weight:600}
 
   /* bar ringkas rencana (hp) */
-  .sumbar{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:25;background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+  .sumbar{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:25;background:var(--hitam);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
   .sumbar .t{flex:1;line-height:1.2}
   .sumbar .t b{display:block;font-size:17px}
-  .sumbar .t small{color:var(--navy-ink)}
-  .sumbar .btn{background:var(--amber);color:#2a1a00}
+  .sumbar .t small{color:var(--hitam-ink)}
+  .sumbar .btn{background:var(--hijau-2);color:#fff}
   .sumbar .btn.btn-sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
   @media (min-width:641px){.sumbar{display:none}}
 
   .login{max-width:440px;margin:6vh auto}
-  .login .brand{color:var(--navy);margin-bottom:14px;font-size:18px}
+  .login .brand{color:var(--hitam);margin-bottom:14px;font-size:18px}
   .login .brand small{color:var(--muted)}
 </style>
 </head>
