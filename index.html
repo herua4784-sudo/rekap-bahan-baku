@@ -6,8 +6,8 @@
 <title>Rekap & Rencana Belanja Bahan Baku</title>
 <meta name="theme-color" content="#1c1c1c">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/favicon-64.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -963,7 +963,7 @@ function Pengaturan({ onMasuk, pesan }) {
 
   return (
     <div className="card login">
-      <div className="brand"><img src="icons/logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan Baku<small>Rekap pemakaian & rencana belanja gudang</small></div></div>
+      <div className="brand"><img src="logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan Baku<small>Rekap pemakaian & rencana belanja gudang</small></div></div>
       <form onSubmit={masuk}>
         <label className="l">URL API (Web App Apps Script)</label>
         <input placeholder="https://script.google.com/macros/s/…/exec" value={url} onChange={e => setUrl(e.target.value)} />
@@ -1016,12 +1016,12 @@ function App() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand"><img src="icons/logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan<small>Gudang Minum.Es</small></div></div>
+        <div className="brand"><img src="logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan<small>Gudang Minum.Es</small></div></div>
         {nav('', false)}
       </aside>
       <div>
         <header className="topbar">
-          <div className="brand"><img src="icons/logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan<small>Gudang Minum.Es</small></div></div>
+          <div className="brand"><img src="logo.png" alt="Logo Minum.Es" /><div>Belanja Bahan<small>Gudang Minum.Es</small></div></div>
           {nav('', false)}
         </header>
         <main className={page === 'rencana' && layar === 'hp' ? 'ada-bar' : ''}>
