@@ -1,6 +1,6 @@
-# Rekap & Rencana Belanja Bahan Baku
+# Gudang Minum.Es
 
-Aplikasi untuk merekap pemakaian bahan baku outlet Minum.Es per periode dan menyusun rencana belanja stok gudang.
+Aplikasi gudang bahan baku Minum.Es: rekap pemakaian outlet, rencana belanja, pesanan, realisasi belanja, dan stok gudang.
 
 - **Tampilan (frontend):** GitHub Pages, yaitu `index.html` (React lewat CDN)
 - **Data & logika (backend):** Google Apps Script + Google Sheets, yaitu `gas/Code.gs`
