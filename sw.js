@@ -1,6 +1,6 @@
 // Service worker: simpan tampilan aplikasi supaya cepat dibuka.
 // Data selalu diambil langsung dari API (butuh internet).
-const CACHE = 'rekap-bahan-v5';
+const CACHE = 'rekap-bahan-v6';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './icon-192.png', './icon-512.png', './logo.png', './favicon-64.png'];
 const CDN = 'https://cdnjs.cloudflare.com/';
 
