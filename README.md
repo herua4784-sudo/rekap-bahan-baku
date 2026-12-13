@@ -29,3 +29,11 @@ Aplikasi untuk merekap pemakaian bahan baku outlet Minum.Es per periode dan meny
 ## Catatan
 - Setiap perubahan `gas/Code.gs` perlu disalin ke Apps Script, lalu **Versi baru** pada deployment yang sama (URL tetap).
 - Perubahan `index.html` cukup di-commit ke GitHub. Halaman diperbarui dalam 1–2 menit.
+
+## Mengubah kode tampilan
+- Kode sumber tampilan ada di `src/index.src.html` (React + JSX).
+- `index.html` dibuat otomatis dari file sumber itu dengan `node tools/build.js` (butuh paket `@babel/standalone`), supaya browser tidak perlu memuat Babel dan aplikasi terbuka lebih cepat.
+
+## Kecepatan
+- Server (Apps Script) membaca setiap sheet sekali per permintaan dan menyimpan hasil di cache sampai ada perubahan data. Edit manual di sheet juga memperbarui cache (fungsi `onEdit`).
+- Aplikasi menyimpan data terakhir di perangkat, menampilkannya langsung saat menu dibuka, lalu memperbaruinya di latar.
