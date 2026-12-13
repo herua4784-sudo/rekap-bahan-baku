@@ -75,7 +75,7 @@
     .topbar{position:sticky;top:0;z-index:20;padding:10px 14px}
     .topbar .nav{display:none}
     .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--safe-b));justify-content:space-around}
-    .bottomnav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;min-width:58px;color:var(--muted);justify-content:center}
+    .bottomnav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;min-width:0;flex:1;color:var(--muted);justify-content:center}
     .bottomnav button svg{width:22px;height:22px}
     .bottomnav button.on{color:var(--hitam);background:transparent;box-shadow:none}
     .bottomnav button.on svg{color:var(--hijau)}
@@ -161,6 +161,15 @@
   .alert.ok{background:var(--ok-soft);color:var(--ok)}
   .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--oranye-soft);color:var(--warn);font-weight:700;vertical-align:middle}
   .tag.abu{background:#eef1f4;color:var(--muted)}
+  .tag.hijau{background:var(--hijau-soft);color:var(--ok)}
+  .tag.merah{background:var(--err-soft);color:var(--err)}
+  h3{margin:0 0 10px;font-size:16px;font-weight:800}
+  .menu-item{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;font-weight:700}
+  .menu-item svg{width:22px;height:22px;color:var(--hijau)}
+  .menu-item span:nth-child(2){flex:1}
+  .tbl-real td{vertical-align:middle}
+  .tbl-real .pesan-in input{width:56px}
+  .tbl-real th,.tbl-real td{padding-left:7px;padding-right:7px}
 
   /* label BELI: seperti label barang di gudang */
   .beli{display:inline-flex;align-items:center;gap:7px;background:var(--oranye);color:var(--hitam);font-weight:800;padding:4px 10px 4px 8px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -263,7 +272,7 @@ const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','
 const BLN_PANJANG = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const lbl = k => { if (!k) return '-'; const [y,m] = k.split('-'); return BLN[+m-1] + ' ' + y; };
 const fmt = n => (n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
-const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');   // EYD: Rp tanpa spasi
+const rp = n => (n < 0 ? '−' : '') + 'Rp' + Math.abs(Math.round(n || 0)).toLocaleString('id-ID');   // EYD: Rp tanpa spasi
 const rpPendek = n => { const a = Math.abs(n || 0);
   if (a >= 1e9) return 'Rp' + fmt(Math.round(n / 1e8) / 10) + ' miliar';
   if (a >= 1e6) return 'Rp' + fmt(Math.round(n / 1e5) / 10) + ' juta';
@@ -291,13 +300,37 @@ const IK = {
   data: <Ikon d={<><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></>} />,
   atur: <Ikon d={<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></>} />
 };
+IK.realisasi = <Ikon d={<><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></>} />;
+IK.stok = <Ikon d={<><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></>} />;
+IK.lain = <Ikon d={<><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></>} />;
 const MENU = [
   { id: 'rekap', label: 'Rekap', ikon: IK.rekap },
   { id: 'rencana', label: 'Rencana Belanja', pendek: 'Belanja', ikon: IK.rencana },
+  { id: 'realisasi', label: 'Realisasi Belanja', pendek: 'Realisasi', ikon: IK.realisasi },
+  { id: 'stok', label: 'Stok Gudang', pendek: 'Stok', ikon: IK.stok },
   { id: 'impor', label: 'Impor Laporan', pendek: 'Impor', ikon: IK.impor },
   { id: 'data', label: 'Data Tersimpan', pendek: 'Data', ikon: IK.data },
   { id: 'atur', label: 'Pengaturan', pendek: 'Atur', ikon: IK.atur }
 ];
+const MENU_HP = ['rencana', 'realisasi', 'stok', 'rekap', 'lainnya'];
+const MENU_LAIN = ['impor', 'data', 'atur'];
+
+/* ---------- satuan: tampilkan jumlah satuan dasar sebagai satuan beli (+ eceran) ---------- */
+const bulat2 = n => Math.round((n || 0) * 100) / 100;
+function qtyGabung(dasar, g) {
+  if (!g) return fmt(dasar);
+  const neg = dasar < 0; let d = Math.abs(dasar || 0);
+  const ib = g.isiBesar > 0 ? g.isiBesar : 1;
+  let t;
+  if (g.kecil && g.isiKecil > 0 && ib > 1) {
+    const B = Math.floor(d / ib + 1e-9); const K = bulat2((d - B * ib) / g.isiKecil);
+    t = [B ? fmt(B) + ' ' + g.besar : '', K ? fmt(K) + ' ' + g.kecil : ''].filter(Boolean).join(' + ') || '0 ' + (g.besar || '');
+    if (neg && B && K) t = '(' + t + ')';
+  } else t = fmt(bulat2(d / ib)) + ' ' + (g.besar || g.dasar || '');
+  return (neg ? '−' : '') + t;
+}
+const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const tglLbl = t => { if (!t) return '-'; const [y, m, d] = t.split('-'); return d ? (+d) + ' ' + BLN[+m - 1] + ' ' + y : lbl(t); };
 
 /* ---------- koneksi ke API Apps Script ---------- */
 const CFG_KEY = 'rekap_bahan_cfg';
@@ -591,7 +624,7 @@ function hitung(g, n, bulan, cad, stokDasar) {
     }
   }
   const beliDasar = B * g.isiBesar + K * g.isiKecil;
-  const harga = totalDasar ? g.nilai / totalDasar : 0;
+  const harga = g.hargaDasarTerakhir || (totalDasar ? g.nilai / totalDasar : 0);   // harga beli terakhir bila ada
   return { lengkap: true, rata, butuh, stok, kurang, B, K, beliDasar, harga, biaya: beliDasar * harga };
 }
 
@@ -717,14 +750,16 @@ function Rencana({ meta, layar }) {
       const s = {}; d.barang.forEach(g => {
         const ops = satuanOpsi(g);
         const u = ops.find(o => o.nama.toLowerCase() === String(g.stokSatuan || '').toLowerCase());
-        s[g.nama] = { j: g.stokJumlah || 0, u: u ? u.nama : ops[0].nama };
+        s[g.nama] = g.adaInventori
+          ? { j: bulat2(g.stokSistem / (g.isiBesar || 1)), u: ops[0].nama, auto: true }      // dari Stok Gudang
+          : { j: g.stokJumlah || 0, u: u ? u.nama : ops[0].nama };
       });
       setStok(s); setUbahStok(false);
     }).catch(e => setErr(e.message)).finally(() => setLoading(false));
   };
   useEffect(muat, []);
 
-  const setS = (nama, f, v) => { setStok(s => ({ ...s, [nama]: { ...s[nama], [f]: v } })); setUbahStok(true); };
+  const setS = (nama, f, v) => { setStok(s => ({ ...s, [nama]: { ...s[nama], [f]: v, auto: false } })); setUbahStok(true); };
 
   const hasilSemua = useMemo(() => {
     if (!data) return [];
@@ -918,6 +953,17 @@ function Rencana({ meta, layar }) {
     );
   };
 
+  const simpanPesananIni = () => {
+    const list = daftarBelanja();
+    if (!list.length) { setErr(terpilih.length ? 'Semua barang yang dipilih jumlah pesanannya 0.' : 'Belum ada barang yang dipilih.'); return; }
+    setErr(''); setOk(''); setLink(''); setLoading(true);
+    const items = list.map(x => ({ barang: x.g.nama, namaPesanan: x.namaKirim, qtyB: x.P.B, qtyK: x.P.K,
+      dasar: x.P.B * (x.g.isiBesar || 1) + x.P.K * (x.g.isiKecil || 0), estimasi: Math.round(biayaPesanan(x) || 0) }));
+    call('simpanPesanan', { tanggal: hariIni(), items }).then(r =>
+      setOk('Pesanan ' + r.no + ' tersimpan (' + r.jumlah + ' barang). Catat penerimaannya di menu Realisasi Belanja.'))
+      .catch(e => setErr(e.message)).finally(() => setLoading(false));
+  };
+
   const inputStok = g => {
     const ops = satuanOpsi(g);
     const st = stok[g.nama] || { j: 0, u: ops[0].nama };
@@ -930,6 +976,7 @@ function Rencana({ meta, layar }) {
               {ops.map(o => <option key={o.nama} value={o.nama}>{o.nama}</option>)}
             </select>
           : <span className="muted">{ops[0].nama}</span>}
+        {st.auto && <span className="tag" style={{background:'var(--hijau-soft)',color:'var(--ok)',marginLeft:4}} title="Diambil dari menu Stok Gudang">otomatis</span>}
       </div>
     );
   };
@@ -981,13 +1028,15 @@ function Rencana({ meta, layar }) {
                 <div className="row">
                   <button className="btn btn-sec" onClick={salin}>Salin Daftar</button>
                   <button className="btn btn-sec" onClick={bagikan}>Bagikan Gambar</button>
+                  <button className="btn btn-pri" onClick={simpanPesananIni} disabled={loading}>Simpan Pesanan</button>
                   <button className="btn btn-sec" onClick={cetak}>Cetak</button>
                   <button className="btn btn-sec" onClick={simpan} disabled={loading || !ubahStok}>Simpan Stok Gudang</button>
-                  <button className="btn btn-pri" onClick={ekspor} disabled={loading}>Simpan Rencana ke Lembar Kerja</button>
+                  <button className="btn btn-sec" onClick={ekspor} disabled={loading}>Simpan Rencana ke Lembar Kerja</button>
                 </div>
               ) : (
                 <div className="row" style={{width:'100%'}}>
                   <button className="btn btn-pri" style={{flex:'1 1 100%'}} onClick={bagikan}>Bagikan Gambar</button>
+                  <button className="btn btn-pri" style={{flex:'1 1 100%'}} onClick={simpanPesananIni} disabled={loading}>Simpan Pesanan</button>
                   <button className="btn btn-sec grow" onClick={salin}>Salin Daftar</button>
                   <button className="btn btn-sec grow" onClick={cetak}>Cetak</button>
                 </div>
@@ -1154,6 +1203,415 @@ function Rencana({ meta, layar }) {
           )}
         </>
       )}
+    </>
+  );
+}
+
+/* ======================= REALISASI BELANJA ======================= */
+const STATUS_WARNA = { Dipesan: 'abu', Sebagian: '', Selesai: 'hijau', Ditutup: 'abu' };
+
+function Realisasi({ layar }) {
+  const [data, setData] = useState(null);
+  const [form, setForm] = useState(null);       // { noPesanan, tanggal, pemasok, rows: [] }
+  const [buka, setBuka] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  const [ok, setOk] = useState('');
+  const [tambah, setTambah] = useState('');
+
+  const muat = () => call('getRealisasiData').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { muat(); }, []);
+
+  const infoBarang = nama => (data && data.barang.find(b => b.nama === nama)) || { nama, namaPesanan: [], besar: 'unit', isiBesar: 1, kecil: '', isiKecil: 0, dasar: 'unit' };
+  const eqBesar = r => angka(r.qtyB) + (r.g.kecil && r.g.isiBesar ? angka(r.qtyK) * r.g.isiKecil / r.g.isiBesar : 0);
+  const dasarRow = r => angka(r.qtyB) * (r.g.isiBesar || 1) + (r.g.kecil ? angka(r.qtyK) * (r.g.isiKecil || 0) : 0);
+  const hargaAwal = (g, estPerDasar) => {
+    const h = data.hargaTerakhir[g.nama.toLowerCase()] || estPerDasar || 0;
+    return h ? Math.round(h * (g.isiBesar || 1)) : '';
+  };
+  const barisBaru = (nama, sisaDasar, namaPes, estPerDasar) => {
+    const g = infoBarang(nama);
+    let B = 0, K = 0;
+    if (sisaDasar > 0) {
+      if (g.kecil && g.isiKecil > 0 && g.isiBesar > 1) { B = Math.floor(sisaDasar / g.isiBesar + 1e-9); K = bulat2((sisaDasar - B * g.isiBesar) / g.isiKecil); }
+      else B = bulat2(sisaDasar / (g.isiBesar || 1));
+    }
+    const r = { barang: nama, g, dipesan: sisaDasar, qtyB: B, qtyK: K, nama: namaPes || (g.namaPesanan[0] || nama),
+      harga: hargaAwal(g, estPerDasar), total: '', sumber: 'harga', catatan: '' };
+    r.total = r.harga !== '' ? Math.round(angka(r.harga) * eqBesar(r)) : '';
+    return r;
+  };
+  const dariPesanan = p => {
+    const rows = p.items.filter(i => i.dasar - i.diterima > 1e-9)
+      .map(i => barisBaru(i.barang, i.dasar - i.diterima, i.namaPesanan, i.dasar ? i.estimasi / i.dasar : 0));
+    setForm({ noPesanan: p.no, tanggal: hariIni(), pemasok: '', rows }); setErr(''); setOk(''); window.scrollTo(0, 0);
+  };
+  const tanpaPesanan = () => { setForm({ noPesanan: '', tanggal: hariIni(), pemasok: '', rows: [] }); setErr(''); setOk(''); window.scrollTo(0, 0); };
+  const ubahRow = (i, patch) => setForm(f => {
+    const rows = f.rows.map((r, j) => {
+      if (j !== i) return r;
+      const n = { ...r, ...patch };
+      const eq = eqBesar(n);
+      if ('total' in patch) { n.sumber = 'total'; n.harga = eq ? Math.round(angka(n.total) / eq) : n.harga; }
+      else if ('harga' in patch) { n.sumber = 'harga'; n.total = Math.round(angka(n.harga) * eq); }
+      else if ('qtyB' in patch || 'qtyK' in patch) {
+        if (n.sumber === 'total') n.harga = eq ? Math.round(angka(n.total) / eq) : n.harga;
+        else n.total = Math.round(angka(n.harga) * eq);
+      }
+      return n;
+    });
+    return { ...f, rows };
+  });
+  const tambahBarang = nama => { if (!nama) return; setForm(f => ({ ...f, rows: [...f.rows, barisBaru(nama, 0)] })); setTambah(''); };
+  const totalForm = form ? form.rows.reduce((t, r) => t + angka(r.total), 0) : 0;
+
+  const simpan = () => {
+    const items = form.rows.map(r => ({ barang: r.barang, nama: r.nama, qtyB: angka(r.qtyB), qtyK: angka(r.qtyK), dasar: dasarRow(r),
+      hargaTotal: angka(r.total), hargaSatuan: angka(r.harga), catatan: r.catatan })).filter(x => x.dasar > 0);
+    if (!items.length) { setErr('Isi jumlah diterima minimal satu barang.'); return; }
+    setErr(''); setLoading(true);
+    call('simpanRealisasi', { tanggal: form.tanggal, noPesanan: form.noPesanan, pemasok: form.pemasok, items }).then(r => {
+      setOk('Realisasi ' + r.no + ' tersimpan (' + r.jumlah + ' barang). Stok gudang sudah bertambah.'); setForm(null); return muat();
+    }).catch(e => setErr(e.message)).finally(() => setLoading(false));
+  };
+  const aksi = (fn, no, tanya, pesan) => {
+    if (tanya && !confirm(tanya)) return;
+    setErr(''); call(fn, no).then(() => { setOk(pesan); muat(); }).catch(e => setErr(e.message));
+  };
+
+  if (!data) return <div className="msg">{err || 'Memuat…'}</div>;
+  const blnIni = hariIni().slice(0, 7);
+  const realBulanIni = data.realisasi.filter(r => r.tanggal.slice(0, 7) === blnIni);
+  const terbuka = data.pesanan.filter(p => p.status === 'Dipesan' || p.status === 'Sebagian');
+  const listPemasok = [...new Set([...data.pemasok])];
+
+  /* ----- form penerimaan ----- */
+  if (form) return (
+    <>
+      <div className="page-h"><div><h2>{form.noPesanan ? 'Catat Penerimaan ' + form.noPesanan : 'Catat Pembelian Tanpa Pesanan'}</h2>
+        <p>Isi jumlah yang benar-benar diterima, merek yang datang, dan harga belinya.</p></div></div>
+      <div className="card">
+        <div className="filters">
+          <div><label className="l">Tanggal Terima</label><input type="date" value={form.tanggal} onChange={e => setForm(f => ({ ...f, tanggal: e.target.value }))} /></div>
+          <div><label className="l">Pemasok</label>
+            <input list="dl-pemasok" placeholder="Nama pemasok/toko" value={form.pemasok} onChange={e => setForm(f => ({ ...f, pemasok: e.target.value }))} />
+            <datalist id="dl-pemasok">{listPemasok.map(p => <option key={p} value={p} />)}</datalist></div>
+        </div>
+        <Alert err={err} />
+      </div>
+      <div className="card">
+        {!form.rows.length && <div className="msg">Belum ada barang. Tambahkan barang di bawah.</div>}
+        {layar === 'pc' && form.rows.length > 0 ? (
+          <div className="tbl-wrap">
+            <table className="tbl-real">
+              <thead><tr><th>Barang</th>{form.noPesanan && <th className="n">Dipesan</th>}<th>Diterima</th><th>Nama/Merek Diterima</th>
+                <th>Harga per Satuan Beli</th><th>Total (Rp)</th><th>Catatan</th><th></th></tr></thead>
+              <tbody>
+                {form.rows.map((r, i) => (
+                  <tr key={i}>
+                    <td style={{whiteSpace:'normal',minWidth:170,maxWidth:230}}><b>{r.g.namaPesanan[0] || r.barang}</b><div className="muted" style={{fontSize:12}}>{r.barang}</div></td>
+                    {form.noPesanan && <td className="n muted">{r.dipesan ? qtyGabung(r.dipesan, r.g) : '–'}</td>}
+                    <td><div className="pesan-in">
+                      <input type="number" inputMode="decimal" min="0" step="any" value={r.qtyB} onChange={e => ubahRow(i, { qtyB: e.target.value })} aria-label="Jumlah diterima" />
+                      <span className="sat">{r.g.besar}</span>
+                      {r.g.kecil && <><input type="number" inputMode="decimal" min="0" step="any" value={r.qtyK} onChange={e => ubahRow(i, { qtyK: e.target.value })} aria-label="Jumlah eceran diterima" /><span className="sat">{r.g.kecil}</span></>}
+                    </div></td>
+                    <td><input list={'dl-m' + i} value={r.nama} onChange={e => ubahRow(i, { nama: e.target.value })} style={{minWidth:160}} aria-label="Nama atau merek diterima" />
+                      <datalist id={'dl-m' + i}>{r.g.namaPesanan.map(v => <option key={v} value={v} />)}</datalist></td>
+                    <td><input type="number" inputMode="numeric" min="0" value={r.harga} onChange={e => ubahRow(i, { harga: e.target.value })} style={{width:105}} aria-label="Harga per satuan beli" /></td>
+                    <td><input type="number" inputMode="numeric" min="0" value={r.total} onChange={e => ubahRow(i, { total: e.target.value })} style={{width:115}} aria-label="Harga total" /></td>
+                    <td><input value={r.catatan} placeholder="mis. merek pengganti" onChange={e => ubahRow(i, { catatan: e.target.value })} style={{minWidth:110}} aria-label="Catatan" /></td>
+                    <td><button className="btn btn-del kecil" onClick={() => setForm(f => ({ ...f, rows: f.rows.filter((_, j) => j !== i) }))} aria-label="Hapus baris">✕</button></td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td colSpan={form.noPesanan ? 5 : 4}>Total belanja</td><td className="n">{rp(totalForm)}</td><td colSpan={2}></td></tr></tfoot>
+            </table>
+          </div>
+        ) : (
+          <div className="list grid2">
+            {form.rows.map((r, i) => (
+              <div key={i} className="item">
+                <div className="item-h"><div className="nama">{r.g.namaPesanan[0] || r.barang}<small>{r.barang}{form.noPesanan && r.dipesan ? ', dipesan ' + qtyGabung(r.dipesan, r.g) : ''}</small></div>
+                  <button className="btn btn-del kecil" onClick={() => setForm(f => ({ ...f, rows: f.rows.filter((_, j) => j !== i) }))} aria-label="Hapus baris">✕</button></div>
+                <label className="l" style={{marginTop:8}}>Jumlah Diterima</label>
+                <div className="pesan-in">
+                  <input type="number" inputMode="decimal" min="0" step="any" value={r.qtyB} onChange={e => ubahRow(i, { qtyB: e.target.value })} /><span className="sat">{r.g.besar}</span>
+                  {r.g.kecil && <><input type="number" inputMode="decimal" min="0" step="any" value={r.qtyK} onChange={e => ubahRow(i, { qtyK: e.target.value })} /><span className="sat">{r.g.kecil}</span></>}
+                </div>
+                <label className="l" style={{marginTop:8}}>Nama/Merek Diterima</label>
+                <input list={'dl-m' + i} value={r.nama} onChange={e => ubahRow(i, { nama: e.target.value })} />
+                <datalist id={'dl-m' + i}>{r.g.namaPesanan.map(v => <option key={v} value={v} />)}</datalist>
+                <div className="dua-in">
+                  <div><label className="l" style={{marginTop:8}}>Harga/{r.g.besar}</label><input type="number" inputMode="numeric" min="0" value={r.harga} onChange={e => ubahRow(i, { harga: e.target.value })} /></div>
+                  <div><label className="l" style={{marginTop:8}}>Total (Rp)</label><input type="number" inputMode="numeric" min="0" value={r.total} onChange={e => ubahRow(i, { total: e.target.value })} /></div>
+                </div>
+                <label className="l" style={{marginTop:8}}>Catatan</label>
+                <input value={r.catatan} placeholder="mis. merek pengganti" onChange={e => ubahRow(i, { catatan: e.target.value })} />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="row" style={{marginTop:12}}>
+          <select value={tambah} onChange={e => tambahBarang(e.target.value)} style={{maxWidth:360}} aria-label="Tambah barang">
+            <option value="">+ Tambah barang lain…</option>
+            {data.barang.filter(b => !form.rows.some(r => r.barang === b.nama)).map(b =>
+              <option key={b.nama} value={b.nama}>{(b.namaPesanan[0] || b.nama) + (b.namaPesanan[0] && b.namaPesanan[0] !== b.nama ? ' (' + b.nama + ')' : '')}</option>)}
+          </select>
+          <span className="grow"></span>
+          <b style={{fontSize:16}}>Total {rp(totalForm)}</b>
+        </div>
+        <p className="note">Isi harga per satuan beli atau totalnya saja; yang lain dihitung otomatis. Harga beli ini dipakai untuk estimasi di Rencana Belanja.</p>
+        <div className="row" style={{justifyContent:'flex-end',marginTop:8}}>
+          <button className="btn btn-sec" onClick={() => setForm(null)} disabled={loading}>Batal</button>
+          <button className="btn btn-pri" onClick={simpan} disabled={loading}>{loading ? 'Menyimpan…' : 'Simpan Realisasi'}</button>
+        </div>
+      </div>
+    </>
+  );
+
+  /* ----- daftar ----- */
+  const Status = ({ s }) => <span className={'tag ' + (STATUS_WARNA[s] || '')}>{s}</span>;
+  return (
+    <>
+      <div className="page-h"><div><h2>Realisasi Belanja</h2><p>Catat barang yang benar-benar diterima, merek, dan harga belinya.</p></div>
+        <button className="btn btn-pri" onClick={tanpaPesanan}>Catat Pembelian Tanpa Pesanan</button></div>
+      <Alert err={err} ok={ok} />
+      <div className="ringkas" style={{marginTop:10}}>
+        <div><div className="k">Belanja Bulan Ini</div><div className="v">{rp(realBulanIni.reduce((t, r) => t + r.total, 0))}</div><div className="s">{realBulanIni.length} penerimaan</div></div>
+        <div><div className="k">Pesanan Belum Selesai</div><div className="v">{terbuka.length}</div><div className="s">dari {data.pesanan.length} pesanan</div></div>
+        <div><div className="k">Pemasok</div><div className="v">{data.pemasok.length}</div><div className="s">tercatat</div></div>
+      </div>
+
+      <div className="card">
+        <h3>Pesanan</h3>
+        {!data.pesanan.length ? <div className="msg">Belum ada pesanan. Buat di menu Rencana Belanja, lalu klik Simpan Pesanan.</div> : (
+          <div className="list">
+            {data.pesanan.map(p => (
+              <div key={p.no} className="item">
+                <div className="item-h">
+                  <div className="nama">{p.no} <Status s={p.status} />
+                    <small>{tglLbl(p.tanggal)}, {p.items.length} barang, estimasi {rp(p.estimasi)}{p.aktual ? ', realisasi ' + rp(p.aktual) : ''}</small></div>
+                  <div className="row" style={{gap:6,justifyContent:'flex-end'}}>
+                    {(p.status === 'Dipesan' || p.status === 'Sebagian') && <button className="btn btn-pri kecil" onClick={() => dariPesanan(p)}>Catat Penerimaan</button>}
+                    {p.status === 'Sebagian' && <button className="btn btn-sec kecil" onClick={() => aksi('tutupPesanan', p.no, 'Tutup pesanan ' + p.no + '? Sisa barang dianggap tidak datang.', 'Pesanan ' + p.no + ' ditutup.')}>Tutup</button>}
+                    {p.status === 'Dipesan' && <button className="btn btn-del kecil" onClick={() => aksi('hapusPesanan', p.no, 'Hapus pesanan ' + p.no + '?', 'Pesanan ' + p.no + ' dihapus.')}>Hapus</button>}
+                  </div>
+                </div>
+                <button className="linkbtn" style={{marginTop:6}} onClick={() => setBuka(b => ({ ...b, [p.no]: !b[p.no] }))}>{buka[p.no] ? 'Tutup Rincian' : 'Lihat Rencana vs Realisasi'}</button>
+                {buka[p.no] && (
+                  <div className="tbl-wrap" style={{marginTop:8,maxHeight:'none'}}>
+                    <table>
+                      <thead><tr><th>Nama Pesanan</th><th className="n">Dipesan</th><th className="n">Diterima</th><th className="n">Selisih</th></tr></thead>
+                      <tbody>{p.items.map(i => { const g = infoBarang(i.barang); const sel = i.diterima - i.dasar; return (
+                        <tr key={i.barang}><td style={{whiteSpace:'normal'}}>{i.namaPesanan}</td><td className="n">{qtyGabung(i.dasar, g)}</td><td className="n">{qtyGabung(i.diterima, g)}</td>
+                          <td className="n" style={{color: Math.abs(sel) < 1e-9 ? 'var(--ok)' : sel < 0 ? 'var(--err)' : 'var(--warn)'}}>{Math.abs(sel) < 1e-9 ? 'Sesuai' : qtyGabung(sel, g)}</td></tr>); })}</tbody>
+                      <tfoot><tr><td>Biaya: estimasi, realisasi, selisih</td><td className="n">{rp(p.estimasi)}</td><td className="n">{rp(p.aktual)}</td><td className="n">{p.aktual ? (p.aktual > p.estimasi ? '+' : '') + rp(p.aktual - p.estimasi) : '–'}</td></tr></tfoot>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Riwayat Realisasi</h3>
+        {!data.realisasi.length ? <div className="msg">Belum ada realisasi yang dicatat.</div> : (
+          <div className="list">
+            {data.realisasi.map(r => (
+              <div key={r.no} className="item">
+                <div className="item-h">
+                  <div className="nama">{r.no}<small>{tglLbl(r.tanggal)}{r.pemasok ? ', ' + r.pemasok : ''}{r.noPesanan ? ', pesanan ' + r.noPesanan : ', tanpa pesanan'}</small></div>
+                  <div style={{textAlign:'right'}}><b>{rp(r.total)}</b><div className="muted" style={{fontSize:12}}>{r.items.length} barang</div></div>
+                </div>
+                <div className="row" style={{marginTop:6}}>
+                  <button className="linkbtn" onClick={() => setBuka(b => ({ ...b, [r.no]: !b[r.no] }))}>{buka[r.no] ? 'Tutup Rincian' : 'Lihat Rincian'}</button>
+                  <span className="grow"></span>
+                  <button className="btn btn-del kecil" onClick={() => aksi('hapusRealisasi', r.no, 'Hapus realisasi ' + r.no + '? Stok gudang ikut berkurang.', 'Realisasi ' + r.no + ' dihapus.')}>Hapus</button>
+                </div>
+                {buka[r.no] && (
+                  <div className="tbl-wrap" style={{marginTop:8,maxHeight:'none'}}>
+                    <table>
+                      <thead><tr><th>Nama/Merek Diterima</th><th className="n">Jumlah</th><th className="n">Harga Satuan</th><th className="n">Total</th><th>Catatan</th></tr></thead>
+                      <tbody>{r.items.map((i, k) => { const g = infoBarang(i.barang); return (
+                        <tr key={k}><td style={{whiteSpace:'normal'}}>{i.nama}</td><td className="n">{qtyGabung(i.dasar, g)}</td><td className="n">{i.hargaSatuan ? rp(i.hargaSatuan) + '/' + g.besar : '–'}</td><td className="n">{rp(i.hargaTotal)}</td><td className="muted" style={{whiteSpace:'normal'}}>{i.catatan}</td></tr>); })}</tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ======================= STOK GUDANG ======================= */
+function StokGudang({ layar }) {
+  const [inv, setInv] = useState(null);
+  const [cari, setCari] = useState('');
+  const [filter, setFilter] = useState('semua');
+  const [opn, setOpn] = useState(null);           // { bulan, tanggal, isi: { nama: { j, u, catatan } } }
+  const [kartu, setKartu] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  const [ok, setOk] = useState('');
+
+  const muat = () => call('getInventori').then(setInv).catch(e => setErr(e.message));
+  useEffect(() => { muat(); }, []);
+
+  const status = b => !b.opname ? 'Belum opname' : b.stok <= 1e-9 ? 'Habis' : (b.rata > 0 && b.stok / b.rata < 1) ? 'Menipis' : 'Aman';
+  const warna = { 'Belum opname': 'abu', Habis: 'merah', Menipis: '', Aman: 'hijau' };
+  const bulanOpsi = () => { const d = new Date(); const o = []; for (let i = -2; i <= 1; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } return o; };
+  const mulaiOpname = () => { setOpn({ bulan: hariIni().slice(0, 7), tanggal: hariIni(), isi: {} }); setErr(''); setOk(''); };
+  const setIsi = (b, f, v) => setOpn(o => ({ ...o, isi: { ...o.isi, [b.nama]: { j: '', u: satuanOpsi(b)[0].nama, catatan: '', ...(o.isi[b.nama] || {}), [f]: v } } }));
+  const fisikDasar = b => { const x = opn && opn.isi[b.nama]; return x && x.j !== '' ? angka(x.j) * isiSatuan(b, x.u) : null; };
+  const simpanOpn = () => {
+    const items = inv.barang.map(b => ({ b, d: fisikDasar(b) })).filter(x => x.d !== null)
+      .map(x => ({ barang: x.b.nama, dasar: x.d, catatan: opn.isi[x.b.nama].catatan || '' }));
+    if (!items.length) { setErr('Isi stok fisik minimal satu barang.'); return; }
+    setLoading(true); setErr('');
+    call('simpanOpname', { bulan: opn.bulan, tanggal: opn.tanggal, items }).then(r => {
+      setOk('Stok opname tersimpan untuk ' + r.jumlah + ' barang.'); setOpn(null); return muat();
+    }).catch(e => setErr(e.message)).finally(() => setLoading(false));
+  };
+  const lihatKartu = b => { setKartu({ b, entri: null }); call('getKartuStok', b.nama).then(k => setKartu({ b, entri: k.entri })).catch(e => { setErr(e.message); setKartu(null); }); };
+
+  if (!inv) return <div className="msg">{err || 'Memuat…'}</div>;
+  const nmP = b => (b.namaPesanan && b.namaPesanan[0]) || b.nama;
+  const q = cari.toLowerCase();
+  const list = inv.barang.filter(b => (!q || b.nama.toLowerCase().includes(q) || nmP(b).toLowerCase().includes(q)) &&
+    (filter === 'semua' || (filter === 'menipis' && ['Menipis', 'Habis'].includes(status(b))) || (filter === 'belum' && status(b) === 'Belum opname')));
+  const hitung = s => inv.barang.filter(b => status(b) === s).length;
+  const cukupTxt = b => !b.opname || b.rata <= 0 ? '–' : b.stok <= 0 ? 'habis' : fmt(bulat2(b.stok / b.rata)) + ' bulan';
+
+  return (
+    <>
+      <div className="page-h"><div><h2>Stok Gudang</h2><p>Stok = stok opname terakhir + realisasi belanja (masuk) − pengeluaran ke outlet (keluar).</p></div>
+        {!opn && <button className="btn btn-pri" onClick={mulaiOpname}>Stok Opname</button>}</div>
+      <Alert err={err} ok={ok} />
+      <div className="ringkas" style={{marginTop:10}}>
+        <div><div className="k">Aman</div><div className="v" style={{color:'var(--ok)'}}>{hitung('Aman')}</div><div className="s">stok cukup ≥ 1 bulan</div></div>
+        <div><div className="k">Menipis/Habis</div><div className="v" style={{color:'var(--warn)'}}>{hitung('Menipis') + hitung('Habis')}</div><div className="s">stok kurang dari 1 bulan</div></div>
+        <div><div className="k">Belum Opname</div><div className="v">{hitung('Belum opname')}</div><div className="s">stok awal belum dihitung</div></div>
+        <div><div className="k">Pengeluaran Outlet Terakhir</div><div className="v" style={{fontSize:16}}>{inv.bulanKeluarTerakhir ? lbl(inv.bulanKeluarTerakhir) : '–'}</div><div className="s">laporan yang sudah diimpor</div></div>
+      </div>
+
+      {opn && (
+        <div className="card" style={{borderColor:'var(--hijau)'}}>
+          <h3>Stok Opname</h3>
+          <div className="filters">
+            <div><label className="l">Stok per Awal Bulan</label>
+              <select value={opn.bulan} onChange={e => setOpn(o => ({ ...o, bulan: e.target.value }))}>{bulanOpsi().map(b => <option key={b} value={b}>{BLN_PANJANG[+b.slice(5) - 1] + ' ' + b.slice(0, 4)}</option>)}</select></div>
+            <div><label className="l">Tanggal Hitung</label><input type="date" value={opn.tanggal} onChange={e => setOpn(o => ({ ...o, tanggal: e.target.value }))} /></div>
+            <div className="aksi">
+              <button className="btn btn-pri" onClick={simpanOpn} disabled={loading}>{loading ? 'Menyimpan…' : 'Simpan Opname'}</button>
+              <button className="btn btn-sec" onClick={() => setOpn(null)} disabled={loading}>Batal</button>
+            </div>
+          </div>
+          <p className="note">Hitung fisik gudang di awal bulan, sebelum ada pengambilan ke outlet bulan itu. Isi hanya barang yang dihitung; barang yang dikosongkan tidak berubah.</p>
+        </div>
+      )}
+
+      <div className="card">
+        <div className="toolbar">
+          <div className="seg">
+            <button className={filter === 'semua' ? 'on' : ''} onClick={() => setFilter('semua')}>Semua</button>
+            <button className={filter === 'menipis' ? 'on' : ''} onClick={() => setFilter('menipis')}>Menipis/Habis</button>
+            <button className={filter === 'belum' ? 'on' : ''} onClick={() => setFilter('belum')}>Belum Opname</button>
+          </div>
+          <input className="cari" placeholder="Cari barang…" value={cari} onChange={e => setCari(e.target.value)} />
+        </div>
+        {!list.length ? <div className="msg">Tidak ada barang untuk pilihan ini.</div> : layar === 'hp' || opn && layar !== 'pc' ? (
+          <div className="list grid2">
+            {list.map(b => (
+              <div key={b.nama} className="item">
+                <div className="item-h"><div className="nama">{nmP(b)}<small>Di aplikasi: {b.nama}</small></div><span className={'tag ' + warna[status(b)]}>{status(b)}</span></div>
+                <div className="kv">
+                  <span>Stok sistem</span><span><b>{b.opname ? qtyGabung(b.stok, b) : '–'}</b></span>
+                  <span>Cukup untuk</span><span>{cukupTxt(b)}</span>
+                  <span>Opname terakhir</span><span>{b.opname ? lbl(b.opname.bulan) + ': ' + qtyGabung(b.opname.dasar, b) : '–'}</span>
+                  <span>Masuk / Keluar</span><span>{qtyGabung(b.masuk, b)} / {qtyGabung(b.keluar, b)}</span>
+                </div>
+                {opn && <><label className="l" style={{marginTop:10}}>Stok Fisik</label>
+                  <div className="stok-in"><input type="number" inputMode="decimal" min="0" step="any" value={(opn.isi[b.nama] || {}).j ?? ''} placeholder="belum dihitung" onChange={e => setIsi(b, 'j', e.target.value)} />
+                    {satuanOpsi(b).length > 1 ? <select value={(opn.isi[b.nama] || {}).u || satuanOpsi(b)[0].nama} onChange={e => setIsi(b, 'u', e.target.value)}>{satuanOpsi(b).map(o => <option key={o.nama} value={o.nama}>{o.nama}</option>)}</select> : <span className="muted">{satuanOpsi(b)[0].nama}</span>}</div>
+                  {fisikDasar(b) !== null && b.opname && <div className="muted" style={{fontSize:12,marginTop:4}}>Selisih dengan sistem: {qtyGabung(fisikDasar(b) - b.stok, b)}</div>}</>}
+                {!opn && <button className="linkbtn" style={{marginTop:8}} onClick={() => lihatKartu(b)}>Lihat Kartu Stok</button>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="tbl-wrap">
+            <table>
+              <thead><tr><th className="sticky">Barang</th><th>Opname Terakhir</th><th className="n">Masuk</th><th className="n">Keluar</th><th className="n tot">Stok Sistem</th>
+                {opn ? <><th style={{minWidth:190}}>Stok Fisik</th><th className="n">Selisih</th><th>Catatan</th></> : <><th className="n">Cukup untuk</th><th>Status</th></>}</tr></thead>
+              <tbody>
+                {list.map(b => (
+                  <tr key={b.nama}>
+                    <td className="sticky" style={{whiteSpace:'normal',minWidth:220}}>{opn ? <b>{nmP(b)}</b> : <button className="linkbtn" style={{color:'var(--ink)',fontWeight:700,fontSize:13.5}} onClick={() => lihatKartu(b)}>{nmP(b)}</button>}
+                      {nmP(b) !== b.nama && <div className="muted" style={{fontSize:12}}>{b.nama}</div>}</td>
+                    <td className="muted">{b.opname ? lbl(b.opname.bulan) + ': ' + qtyGabung(b.opname.dasar, b) : '–'}</td>
+                    <td className="n">{b.masuk ? qtyGabung(b.masuk, b) : '–'}</td>
+                    <td className="n">{b.keluar ? qtyGabung(b.keluar, b) : '–'}</td>
+                    <td className="n tot">{b.opname ? qtyGabung(b.stok, b) : '–'}</td>
+                    {opn ? <>
+                      <td style={{paddingTop:4,paddingBottom:4}}><div className="stok-in" style={{marginTop:0}}>
+                        <input type="number" inputMode="decimal" min="0" step="any" value={(opn.isi[b.nama] || {}).j ?? ''} placeholder="–" onChange={e => setIsi(b, 'j', e.target.value)} style={{width:80,flex:'none'}} />
+                        {satuanOpsi(b).length > 1 ? <select value={(opn.isi[b.nama] || {}).u || satuanOpsi(b)[0].nama} onChange={e => setIsi(b, 'u', e.target.value)}>{satuanOpsi(b).map(o => <option key={o.nama} value={o.nama}>{o.nama}</option>)}</select> : <span className="muted">{satuanOpsi(b)[0].nama}</span>}</div></td>
+                      <td className="n">{fisikDasar(b) !== null && b.opname ? qtyGabung(fisikDasar(b) - b.stok, b) : '–'}</td>
+                      <td><input value={(opn.isi[b.nama] || {}).catatan || ''} onChange={e => setIsi(b, 'catatan', e.target.value)} placeholder="mis. rusak" style={{minWidth:120}} /></td>
+                    </> : <>
+                      <td className="n">{cukupTxt(b)}</td>
+                      <td><span className={'tag ' + warna[status(b)]}>{status(b)}</span></td>
+                    </>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="note">Pengeluaran ke outlet dihitung dari laporan bulanan yang sudah diimpor, jadi pemakaian bulan berjalan baru terpotong setelah laporannya diimpor. "Cukup untuk" memakai rata-rata pemakaian 3 bulan terakhir.</p>
+      </div>
+
+      {kartu && (
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Kartu stok" onClick={e => e.target === e.currentTarget && setKartu(null)}>
+          <div className="dialog" style={{maxWidth:720}}>
+            <div className="row"><h3 style={{margin:0}} className="grow">Kartu Stok: {nmP(kartu.b)}</h3><button className="btn btn-sec kecil" onClick={() => setKartu(null)}>Tutup</button></div>
+            <p className="muted" style={{margin:'2px 0 10px',fontSize:13}}>{kartu.b.nama}, sejak opname terakhir.</p>
+            {!kartu.entri ? <div className="msg">Memuat…</div> : !kartu.entri.length ? <div className="msg">Belum ada catatan masuk atau keluar.</div> : (
+              <div className="tbl-wrap" style={{maxHeight:'60vh'}}>
+                <table>
+                  <thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th className="n">Jumlah</th><th className="n">Saldo</th></tr></thead>
+                  <tbody>{kartu.entri.map((e, i) => (
+                    <tr key={i}><td>{e.tanggal.length === 7 ? lbl(e.tanggal) : tglLbl(e.tanggal)}</td>
+                      <td><span className={'tag ' + (e.jenis === 'Masuk' ? 'hijau' : e.jenis === 'Opname' ? 'abu' : '')}>{e.jenis}</span></td>
+                      <td style={{whiteSpace:'normal'}}>{e.ket}</td>
+                      <td className="n">{e.jenis === 'Opname' ? qtyGabung(e.jumlah, kartu.b) : (e.jumlah > 0 ? '+' : '') + qtyGabung(e.jumlah, kartu.b)}</td>
+                      <td className="n tot">{qtyGabung(e.saldo, kartu.b)}</td></tr>))}</tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ======================= LAINNYA (HP) ======================= */
+function Lainnya({ pindah }) {
+  return (
+    <>
+      <div className="page-h"><div><h2>Menu Lainnya</h2></div></div>
+      <div className="list">
+        {MENU.filter(m => MENU_LAIN.includes(m.id)).map(m => (
+          <button key={m.id} className="item menu-item" onClick={() => pindah(m.id)}>{m.ikon}<span>{m.label}</span><span className="muted">›</span></button>
+        ))}
+      </div>
     </>
   );
 }
@@ -1401,16 +1859,21 @@ function App() {
   useEffect(() => { muatMeta(); }, []);
 
   const pindah = id => { setPage(id); window.scrollTo(0, 0); };
-  const nav = (cls, pendek) => (
-    <nav className={'nav ' + (cls || '')} aria-label="Menu utama">
-      {MENU.map(m => (
-        <button key={m.id} className={(page === m.id ? 'on ' : '') + (m.id === 'atur' ? 'atur' : '')}
-          onClick={() => pindah(m.id)} aria-current={page === m.id ? 'page' : undefined}>
-          {m.ikon}<span>{pendek ? (m.pendek || m.label) : m.label}</span>
-        </button>
-      ))}
-    </nav>
-  );
+  const nav = (cls, pendek) => {
+    const hp = cls === 'bottomnav';
+    const items = hp ? MENU_HP.map(id => id === 'lainnya' ? { id, label: 'Lainnya', pendek: 'Lainnya', ikon: IK.lain } : MENU.find(m => m.id === id)) : MENU;
+    const aktif = id => page === id || (hp && id === 'lainnya' && (page === 'lainnya' || MENU_LAIN.includes(page)));
+    return (
+      <nav className={'nav ' + (cls || '')} aria-label="Menu utama">
+        {items.map(m => (
+          <button key={m.id} className={(aktif(m.id) ? 'on ' : '') + (m.id === 'atur' ? 'atur' : '')}
+            onClick={() => pindah(m.id)} aria-current={aktif(m.id) ? 'page' : undefined}>
+            {m.ikon}<span>{pendek ? (m.pendek || m.label) : m.label}</span>
+          </button>
+        ))}
+      </nav>
+    );
+  };
   const kosong = <div className="msg">Belum ada data. Buka menu <b>Impor Laporan</b> untuk memasukkan laporan bulanan.</div>;
 
   return (
@@ -1430,6 +1893,9 @@ function App() {
             <>
               {page === 'rekap' && (meta.bulan.length ? <Rekap key={ver} meta={meta} layar={layar} /> : kosong)}
               {page === 'rencana' && (meta.bulan.length ? <Rencana key={ver} meta={meta} layar={layar} /> : kosong)}
+              {page === 'realisasi' && <Realisasi key={'r' + ver} layar={layar} />}
+              {page === 'stok' && <StokGudang key={'s' + ver} layar={layar} />}
+              {page === 'lainnya' && <Lainnya pindah={pindah} />}
               {page === 'impor' && <Impor onDone={muatMeta} layar={layar} />}
               {page === 'data' && <Riwayat onChange={muatMeta} layar={layar} />}
             </>
