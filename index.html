@@ -60,9 +60,12 @@
     .shell{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
     .topbar{display:none}
     .side{background:var(--hitam);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px;gap:22px}
-    .nav{flex-direction:column;gap:4px;flex:1}
-    .nav button{padding:10px 12px}
+    .nav{flex-direction:column;gap:4px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin-right:-6px;padding-right:6px}
+    .nav::-webkit-scrollbar{width:6px}.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:6px}
+    .nav button{padding:10px 12px;flex-shrink:0}
     .nav .atur{margin-top:auto}
+    /* layar pendek (laptop, jendela diperkecil, atau diperbesar): menu lebih rapat dan tetap bisa digulir */
+    @media (max-height:820px){.side{gap:14px;padding:14px 12px}.nav{gap:2px}.nav button{padding:7px 12px}}
     main{padding:26px 30px;width:100%}
   }
   /* tablet: menu di atas */
